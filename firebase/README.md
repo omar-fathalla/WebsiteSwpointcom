@@ -2,6 +2,9 @@
 
 Self-contained Firebase Functions v2 (Node 22, `europe-west1`) + Firestore backend for the Tashil `/demo` request-a-demo form.
 
+- **Firebase project ID:** `switch-point-web` (configured as the default project in `firebase/.firebaserc`).
+- **Default endpoint:** `https://europe-west1-switch-point-web.cloudfunctions.net/demoLead`
+
 ## Collections
 
 - `demo_leads`: Stores validated demo requests (`createdAt` server timestamp, form fields, UTM/referrer attribution, `source`, `user_agent`, `email_sent`, and optional `resend_email_id`).
