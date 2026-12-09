@@ -5,7 +5,7 @@ interface DemoPageProps {
   readonly onOpenLegal?: (tab: string) => void;
 }
 
-/** /demo — Arabic RTL Tashil request-a-demo page inside the main MD3 React app. */
+/** /demo — English LTR Tashil request-a-demo page inside the main MD3 React app. */
 export function DemoPage({ onOpenLegal }: Readonly<DemoPageProps>) {
   useEffect(() => {
     if (!window.location.hash) {

@@ -406,8 +406,8 @@ export default function App() {
       setMeta("googlebot", "index, follow");
       setLink("canonical", `${SITE_CONFIG.url}/works`);
     } else if (cleanPath === "/demo") {
-      document.title = "احجز ديمو لتطبيق تسهيل (Tashil) | سويتش بوينت";
-      setMeta("description", "احجز ديمو لتطبيق تسهيل لإدارة الحضور والانصراف والفرق الميدانية: حضور بـ QR أو نطاق الفرع، كشف الموقع المزيّف Fake GPS، تتبع مباشر للمشرفين، تقارير مصوّرة بدون إنترنت، إجازات وأذونات، وإدارة الرواتب.");
+      document.title = "Book a Tashil Demo | Switch Point";
+      setMeta("description", "Book a demo of Tashil for field team attendance and operations: QR or branch-radius check-in, Fake GPS blocking, live supervisor tracking, offline photo reports, leave & permission requests, and payroll management.");
       setMeta("robots", "noindex, nofollow");
       setMeta("googlebot", "noindex, nofollow");
       setLink("canonical", `${SITE_CONFIG.url}/demo/`);

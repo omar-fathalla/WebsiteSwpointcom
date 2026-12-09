@@ -148,9 +148,9 @@ export function Navigation({ onOpenLegal }: Readonly<NavigationProps>) {
         )}
       </AnimatePresence>
 
-      {/* ── Compact only: extended FAB for the main CTA ── */}
+      {/* ── Compact only: extended FAB for the main CTA (hidden on /demo so it never covers form fields) ── */}
       <AnimatePresence>
-        {scrolled && !drawerOpen && (
+        {scrolled && !drawerOpen && !onDemo && (
           <motion.button initial={{ opacity: 0, scale: 0.8 }} animate={{ opacity: 1, scale: 1, transition: tEnter }} exit={{ opacity: 0, scale: 0.8, transition: tExit }}
             onClick={() => handleNavClick({ href: "#contact" })} className="md-fab md:hidden fixed right-4 bottom-4 z-40" aria-label="Start a project">
             <Send /> Start a project

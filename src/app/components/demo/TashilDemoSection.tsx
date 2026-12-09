@@ -6,7 +6,7 @@ import {
   CalendarCheck2,
   Camera,
   Wallet,
-  ArrowLeft,
+  ArrowRight,
   CheckCircle2,
   AlertCircle,
   Loader2,
@@ -60,117 +60,166 @@ const VALID_TIMES = new Set(["morning", "afternoon", "evening", "anytime"]);
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const EGYPT_PHONE_RE = /^(?:\+?20|0)?1[0125]\d{8}$/;
 const UAE_PHONE_RE = /^(?:\+?971|0)?5[024568]\d{7}$/;
+const ARABIC_RE = /[\u0600-\u06FF]/;
 
-const WA_PREFILL = encodeURIComponent("السلام عليكم، حابب أحجز ديمو لتطبيق تسهيل.");
+const WA_PREFILL = encodeURIComponent("Hello, I would like to book a demo for Tashil.");
 const WA_EG_URL = `https://wa.me/201211857725?text=${WA_PREFILL}`;
 const WA_AE_URL = `https://wa.me/971558715615?text=${WA_PREFILL}`;
+
+const SERVER_ERROR_MAP: Record<string, string> = {
+  "حجم الطلب أكبر من المسموح.": "Request payload is too large.",
+  "بيانات الطلب غير صالحة.": "Invalid request data. Please check your entries and try again.",
+  "تعذّر إرسال الطلب.": "Could not submit your request. Please try again.",
+  "يرجى إتمام التحقق الأمني قبل الإرسال.": "Please complete the security check before submitting.",
+  "فشل التحقق الأمني. يرجى المحاولة مرة أخرى.": "Security verification failed. Please try again.",
+  "يرجى مراجعة الحقول المطلوبة وتصحيح البيانات.": "Please review the required fields and fix the highlighted errors.",
+  "الخدمة غير متاحة مؤقتاً. يرجى المحاولة لاحقاً.": "Service is temporarily unavailable. Please try again later.",
+  "تعذّر حفظ الطلب حالياً. يرجى المحاولة مرة أخرى.": "Could not save your request right now. Please try again or contact us on WhatsApp.",
+  "تم استلام عدد كبير من الطلبات حالياً. يرجى المحاولة لاحقاً أو التواصل معنا عبر واتساب.":
+    "We are receiving a high volume of requests right now. Please try again later or reach out on WhatsApp.",
+  "تم استلام عدة طلبات مؤخراً من هذا الاتصال أو البريد الإلكتروني. يرجى المحاولة لاحقاً أو التواصل عبر واتساب.":
+    "Multiple requests were received recently from this connection or email. Please try again later or contact us on WhatsApp.",
+};
+
+const SERVER_FIELD_FALLBACK: Record<FieldKey, string> = {
+  name: "Please enter your full name (2 to 120 characters).",
+  company: "Please enter your company name (2 to 120 characters).",
+  country: "Please select a country (Egypt or UAE).",
+  phone: "Please enter a valid Egypt or UAE phone number.",
+  email: "Please enter a valid work email address.",
+  team_size: "Please select your team size.",
+  preferred_time: "Please select a valid preferred time.",
+};
+
+function mapServerError(raw: unknown, fallback: string): string {
+  if (typeof raw !== "string" || !raw.trim()) return fallback;
+  const trimmed = raw.trim();
+  if (SERVER_ERROR_MAP[trimmed]) return SERVER_ERROR_MAP[trimmed];
+  if (ARABIC_RE.test(trimmed)) return fallback;
+  return trimmed;
+}
+
+function mapServerFieldError(key: FieldKey, raw: unknown, country: FormState["country"]): string {
+  if (typeof raw !== "string" || !raw.trim()) return SERVER_FIELD_FALLBACK[key];
+  const trimmed = raw.trim();
+  if (!ARABIC_RE.test(trimmed)) return trimmed;
+  if (key === "phone") {
+    if (country === "EG") {
+      return "Please enter a valid Egyptian mobile number (e.g., 01000000000 or +201000000000).";
+    }
+    if (country === "AE") {
+      return "Please enter a valid UAE mobile number (e.g., 0500000000 or +971500000000).";
+    }
+  }
+  return SERVER_FIELD_FALLBACK[key];
+}
 
 const PANO_SLIDES = [
   {
     id: "01",
     pano: "/products/tashil-employee/pano-01.webp",
     phone: "/products/tashil-employee/play-phone-01.webp",
-    title: "إدارة المناديب والفرق الميدانية",
-    caption: "ملخص الحضور والغياب والطلبات في مكان واحد",
-    alt: "الشاشة الرئيسية في تطبيق تسهيل للمندوبين مع ملخص الحضور والغياب وآخر نشاط",
+    title: "Field team management",
+    caption: "Attendance, absences, and requests summarized in one place",
+    alt: "Tashil employee home screen showing attendance summary, absences, and recent activity (Arabic UI)",
   },
   {
     id: "02",
     pano: "/products/tashil-employee/pano-02.webp",
     phone: "/products/tashil-employee/play-phone-02.webp",
-    title: "حضور بـ QR أو نطاق الفرع",
-    caption: "التطبيق بيكشف الموقع المزيّف ويوقف التسجيل",
-    alt: "شاشة الحضور مع زر تسجيل الحضور بمسح QR الفرع",
+    title: "QR or branch-radius check-in",
+    caption: "Detects spoofed locations and blocks check-in",
+    alt: "Tashil attendance screen with QR code scan check-in button (Arabic UI)",
   },
   {
     id: "03",
     pano: "/products/tashil-employee/pano-03.webp",
     phone: "/products/tashil-employee/play-phone-03.webp",
-    title: "طلبات الإجازات والأذونات",
-    caption: "تقديم الطلبات من التطبيق ومتابعة حالتها",
-    alt: "شاشة طلباتي لطلب الإجازات والأذونات ومتابعة حالتها",
+    title: "Leave & permission requests",
+    caption: "Submit requests from the app and track approval status",
+    alt: "Tashil My Requests screen for leave and permission tracking (Arabic UI)",
   },
   {
     id: "04",
     pano: "/products/tashil-employee/pano-04.webp",
     phone: "/products/tashil-employee/play-phone-04.webp",
-    title: "تقارير مصوّرة بدون إنترنت",
-    caption: "الصور بتتحفظ بدون نت وبتترفع تلقائياً عند الاتصال",
-    alt: "شاشة تصوير العروض بتقارير تحمل اسم الفرع والتاريخ والوقت",
+    title: "Offline photo reports",
+    caption: "Photos save offline and upload automatically once connected",
+    alt: "Tashil display photo reporting screen with branch name, date, and timestamp (Arabic UI)",
   },
   {
     id: "05",
     pano: "/products/tashil-employee/pano-05.webp",
     phone: "/products/tashil-employee/play-phone-05.webp",
-    title: "إدارة الرواتب",
-    caption: "متابعة رواتب الفريق وأيام الحضور",
-    alt: "شاشة مرتبي بملخص أيام الحضور والجزاءات",
+    title: "Payroll management",
+    caption: "Track team salaries and attendance days",
+    alt: "Tashil My Salary screen showing attendance days and deductions summary (Arabic UI)",
   },
   {
     id: "06",
     pano: "/products/tashil-employee/pano-06.webp",
     phone: "/products/tashil-employee/play-phone-06.webp",
-    title: "دخول سهل للمندوبين والموظفين",
-    caption: "تسجيل دخول مخصّص للمندوب والموظف الإداري",
-    alt: "شاشة تسجيل الدخول في تطبيق تسهيل للمندوبين",
+    title: "Easy sign-in for reps & staff",
+    caption: "Dedicated sign-in for field reps and administrative staff",
+    alt: "Tashil sign-in screen for field representatives and employees (Arabic UI)",
   },
 ] as const;
 
 const FEATURES = [
   {
     icon: QrCode,
-    title: "الحضور عبر QR أو النطاق الجغرافي",
-    body: "تسجيل الحضور والانصراف عبر مسح رمز QR أو من داخل النطاق الجغرافي المحدد للفرع.",
+    title: "QR or geofence attendance",
+    body: "Record check-ins and check-outs by scanning a branch QR code or from within the defined branch geofence.",
   },
   {
     icon: ShieldAlert,
-    title: "كشف تزييف الموقع (Fake GPS)",
-    body: "التطبيق بيكشف الموقع المزيّف ويوقف التسجيل.",
+    title: "Fake GPS detection",
+    body: "The app detects spoofed locations and blocks check-in.",
   },
   {
     icon: MapPin,
-    title: "تتبع مباشر للمشرفين",
-    body: "متابعة موقع الفريق الميداني بشكل مباشر للمشرفين أثناء العمل.",
+    title: "Live tracking for supervisors",
+    body: "Follow your field team's location live for supervisors during working hours.",
   },
   {
     icon: CalendarCheck2,
-    title: "الإجازات والأذونات",
-    body: "تقديم طلبات الإجازات والأذونات من التطبيق ومتابعة الموافقات.",
+    title: "Leaves & permissions",
+    body: "Submit leave and permission requests from the app and follow approvals.",
   },
   {
     icon: Camera,
-    title: "تقارير مصوّرة بدون إنترنت",
-    body: "التقاط التقارير المصوّرة وحفظها على التطبيق بدون إنترنت، ثم رفعها تلقائياً فور عودة الاتصال.",
+    title: "Offline photo reports",
+    body: "Capture and save photo reports in the app without internet, then upload automatically when back online.",
   },
   {
     icon: Wallet,
-    title: "إدارة الرواتب",
-    body: "إدارة ومتابعة رواتب الفريق من داخل النظام.",
+    title: "Payroll management",
+    body: "Manage and track team salaries inside the system.",
   },
 ] as const;
 
 const STEPS = [
-  { num: "01", title: "ابعت طلبك", body: "سجّل بيانات شركتك وحجم فريقك في النموذج." },
-  { num: "02", title: "هنتواصل معاك", body: "هنتواصل معاك عبر الهاتف أو واتساب لتحديد موعد مناسب للديمو." },
-  { num: "03", title: "جلسة الديمو", body: "بنستعرض تطبيق تسهيل ومميزاته بما يناسب طبيعة عمل فريقك." },
+  { num: "01", title: "Send your request", body: "Enter your company details and team size in the form." },
+  { num: "02", title: "We reach out", body: "We contact you by phone or WhatsApp to schedule a convenient demo time." },
+  { num: "03", title: "Live demo session", body: "We walk through Tashil and its features tailored to how your team operates." },
 ] as const;
 
 const FAQS = [
   {
-    q: "إزاي بيتم الديمو؟",
-    a: "بعد ما تبعت بياناتك في النموذج، هنتواصل معاك لتحديد موعد مناسب واستعراض مميزات تطبيق تسهيل حسب احتياجات فريقك.",
+    q: "How does the demo work?",
+    a: "After you submit your details in the form, we contact you to schedule a convenient time and walk through Tashil's features based on your team's needs.",
   },
   {
-    q: "إزاي «تسهيل» بيتعامل مع الموقع المزيّف (Fake GPS)؟",
-    a: "التطبيق بيكشف الموقع المزيّف قبل تسجيل الحضور ويوقف التسجيل.",
+    q: "How does Tashil handle Fake GPS?",
+    a: "The app detects spoofed locations before check-in and blocks the check-in.",
   },
   {
-    q: "هل التقارير المصوّرة بتشتغل بدون إنترنت؟",
-    a: "نعم، التطبيق بيحفظ الصور والتقارير المصوّرة على الموبايل عند انقطاع الإنترنت، وبيرفعها تلقائياً بمجرد عودة الاتصال.",
+    q: "Do photo reports work offline?",
+    a: "Yes. The app saves photos and photo reports on the device when there is no internet connection and uploads them automatically once connectivity returns.",
   },
   {
-    q: "هل النظام بيدعم الفروع والمشرفين في مصر والإمارات؟",
-    a: "نعم، تقدر تضيف فروعك وتتابع حضور الفريق والمشرفين في مصر والإمارات.",
+    q: "Does the system support branches and supervisors in Egypt and the UAE?",
+    a: "Yes. You can add your branches and track team attendance and supervisors in both Egypt and the UAE.",
   },
 ] as const;
 
@@ -269,39 +318,39 @@ export function TashilDemoSection({ onOpenLegal }: Readonly<TashilDemoSectionPro
     const val = state[key].trim();
     switch (key) {
       case "name":
-        if (!val) return "يرجى إدخال الاسم الكامل.";
-        if (val.length < 2) return "يجب أن يحتوي الاسم على حرفين على الأقل.";
-        if (val.length > 120) return "الاسم طويل جداً (الحد الأقصى 120 حرفاً).";
+        if (!val) return "Please enter your full name.";
+        if (val.length < 2) return "Name must be at least 2 characters.";
+        if (val.length > 120) return "Name is too long (maximum 120 characters).";
         return "";
       case "company":
-        if (!val) return "يرجى إدخال اسم الشركة.";
-        if (val.length < 2) return "يجب أن يحتوي اسم الشركة على حرفين على الأقل.";
-        if (val.length > 120) return "اسم الشركة طويل جداً (الحد الأقصى 120 حرفاً).";
+        if (!val) return "Please enter your company name.";
+        if (val.length < 2) return "Company name must be at least 2 characters.";
+        if (val.length > 120) return "Company name is too long (maximum 120 characters).";
         return "";
       case "country":
-        if (!VALID_COUNTRIES.has(val)) return "يرجى اختيار الدولة (مصر أو الإمارات).";
+        if (!VALID_COUNTRIES.has(val)) return "Please select a country (Egypt or UAE).";
         return "";
       case "phone":
-        if (!val) return "يرجى إدخال رقم الهاتف أو واتساب.";
+        if (!val) return "Please enter your phone or WhatsApp number.";
         if (val.length > 30 || !isValidPhoneForCountry(val, state.country)) {
           if (state.country === "EG") {
-            return "يرجى إدخال رقم موبايل مصري صحيح (مثال: \u206601000000000\u2069 أو \u2066+201000000000\u2069).";
+            return "Please enter a valid Egyptian mobile number (e.g., 01000000000 or +201000000000).";
           }
           if (state.country === "AE") {
-            return "يرجى إدخال رقم موبايل إماراتي صحيح (مثال: \u20660500000000\u2069 أو \u2066+971500000000\u2069).";
+            return "Please enter a valid UAE mobile number (e.g., 0500000000 or +971500000000).";
           }
-          return "يرجى إدخال رقم هاتف مصري أو إماراتي صحيح.";
+          return "Please enter a valid Egypt or UAE phone number.";
         }
         return "";
       case "email":
-        if (!val) return "يرجى إدخال البريد الإلكتروني للعمل.";
-        if (val.length > 254 || !EMAIL_RE.test(val)) return "يرجى إدخال بريد إلكتروني صحيح.";
+        if (!val) return "Please enter your work email.";
+        if (val.length > 254 || !EMAIL_RE.test(val)) return "Please enter a valid email address.";
         return "";
       case "team_size":
-        if (!VALID_TEAM_SIZES.has(val)) return "يرجى اختيار حجم الفريق.";
+        if (!VALID_TEAM_SIZES.has(val)) return "Please select your team size.";
         return "";
       case "preferred_time":
-        if (val && !VALID_TIMES.has(val)) return "يرجى اختيار وقت تواصل صحيح.";
+        if (val && !VALID_TIMES.has(val)) return "Please select a valid preferred time.";
         return "";
       default: {
         const _exhaustive: never = key;
@@ -343,7 +392,7 @@ export function TashilDemoSection({ onOpenLegal }: Readonly<TashilDemoSectionPro
     setFieldErrors(nextErrors);
 
     if (firstInvalidKey) {
-      setErrorBanner("يرجى مراجعة الحقول المطلوبة وتصحيح البيانات قبل الإرسال.");
+      setErrorBanner("Please review the required fields and fix the errors before submitting.");
       fieldRefs.current[firstInvalidKey]?.focus();
       trackDemoEvent("demo_form_validation_error");
       return;
@@ -385,28 +434,31 @@ export function TashilDemoSection({ onOpenLegal }: Readonly<TashilDemoSectionPro
       if (!res.ok) {
         if (res.status === 429) {
           setErrorBanner(
-            (typeof data?.error === "string" && data.error) ||
-              "تم استلام عدة طلبات مؤخراً. يرجى المحاولة لاحقاً أو التواصل معنا عبر واتساب.",
+            mapServerError(
+              data?.error,
+              "Multiple requests were received recently. Please try again later or contact us on WhatsApp.",
+            ),
           );
         } else if (data?.fields && typeof data.fields === "object") {
           const srvErrors: Partial<Record<FieldKey, string>> = {};
           let firstSrvKey: FieldKey | null = null;
           for (const key of order) {
             if (typeof data.fields[key] === "string") {
-              srvErrors[key] = data.fields[key];
+              srvErrors[key] = mapServerFieldError(key, data.fields[key], form.country);
               if (!firstSrvKey) firstSrvKey = key;
             }
           }
           setFieldErrors(srvErrors);
           setErrorBanner(
-            (typeof data?.error === "string" && data.error) ||
-              "يرجى مراجعة البيانات المدخلة والمحاولة مرة أخرى.",
+            mapServerError(data?.error, "Please review your details and try again."),
           );
           if (firstSrvKey) fieldRefs.current[firstSrvKey]?.focus();
         } else {
           setErrorBanner(
-            (typeof data?.error === "string" && data.error) ||
-              "تعذّر إرسال الطلب حالياً. يرجى المحاولة مرة أخرى أو التواصل معنا عبر واتساب.",
+            mapServerError(
+              data?.error,
+              "Could not submit your request right now. Please try again or contact us on WhatsApp.",
+            ),
           );
         }
         trackDemoEvent("demo_form_submit_error", { status: res.status });
@@ -420,7 +472,7 @@ export function TashilDemoSection({ onOpenLegal }: Readonly<TashilDemoSectionPro
       });
     } catch {
       setErrorBanner(
-        "حدث خطأ في الاتصال بالشبكة. يرجى التحقق من اتصالك بالإنترنت والمحاولة مرة أخرى، أو التواصل معنا عبر واتساب.",
+        "A network error occurred. Please check your internet connection and try again, or contact us on WhatsApp.",
       );
       trackDemoEvent("demo_form_submit_error", { status: 0 });
     } finally {
@@ -446,15 +498,7 @@ export function TashilDemoSection({ onOpenLegal }: Readonly<TashilDemoSectionPro
     }`;
 
   return (
-    <div
-      dir="rtl"
-      lang="ar"
-      className="pt-16"
-      style={{
-        fontFamily: '"Cairo", var(--md-ref-typeface-plain)',
-        letterSpacing: 0,
-      }}
-    >
+    <div dir="ltr" lang="en" className="pt-16">
       {/* ── HERO SECTION ── */}
       <section
         id="demo-hero"
@@ -479,25 +523,36 @@ export function TashilDemoSection({ onOpenLegal }: Readonly<TashilDemoSectionPro
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
             {/* Hero Copy */}
             <div className="lg:col-span-6 flex flex-col gap-5 min-w-0">
-              <div className="inline-flex items-center gap-2 self-start px-3.5 py-1.5 rounded-full text-[13px] font-bold"
-                style={{ background: "#EADDFF", color: "#21005D" }}>
+              <div
+                className="inline-flex items-center gap-2 self-start px-3.5 py-1.5 rounded-full text-[13px] font-bold"
+                style={{ background: "#EADDFF", color: "#21005D" }}
+              >
                 <Smartphone className="w-4 h-4 shrink-0" aria-hidden="true" />
-                <span>تسهيل من سويتش بوينت · مصر والإمارات</span>
+                <span>Tashil by Switch Point · Egypt &amp; UAE</span>
               </div>
 
-              <h1 className="text-[28px] sm:text-[36px] lg:text-[42px] leading-[1.3] font-extrabold text-white m-0">
-                <span className="block">تابع مناديبك في الميدان من تطبيق واحد</span>
+              <h1
+                className="text-[30px] sm:text-[36px] lg:text-[42px] leading-[1.18] font-extrabold text-white m-0"
+                style={{ textWrap: "balance" }}
+              >
+                <span className="block">Track your field team from one app</span>
                 <span
-                  className="block mt-2 text-[20px] sm:text-[24px] lg:text-[26px] font-bold leading-[1.45]"
-                  style={{ color: "#EADDFF" }}
+                  className="block mt-3 text-[18px] sm:text-[21px] lg:text-[23px] font-semibold leading-[1.45]"
+                  style={{ color: "#EADDFF", textWrap: "balance" }}
                 >
-                  حضور بالـ QR أو نطاق الفرع — والـ Fake GPS بيوقف التسجيل
+                  <span className="inline-block whitespace-nowrap">QR</span> or branch-radius
+                  attendance, with{" "}
+                  <span className="inline-block whitespace-nowrap">Fake GPS</span> check-ins
+                  blocked
                 </span>
               </h1>
 
-              <p className="text-[16px] sm:text-[17px] leading-[1.75] m-0 max-w-xl" style={{ color: "rgba(255,255,255,0.9)" }}>
-                تطبيق تسهيل لإدارة حضور وانصراف الفرق الميدانية، التتبع المباشر للمشرفين،
-                التقارير المصوّرة بدون إنترنت، الإجازات والأذونات، وإدارة الرواتب.
+              <p
+                className="text-[16px] sm:text-[17px] leading-[1.65] m-0 max-w-xl"
+                style={{ color: "rgba(255,255,255,0.9)" }}
+              >
+                Tashil helps you manage field team attendance, live supervisor tracking, offline
+                photo reports, leave and permission requests, and payroll.
               </p>
 
               <div className="flex flex-col sm:flex-row gap-3 pt-1">
@@ -506,8 +561,8 @@ export function TashilDemoSection({ onOpenLegal }: Readonly<TashilDemoSectionPro
                   className="md-btn w-full sm:w-auto min-h-[50px] px-7 text-[16px] font-bold rounded-full"
                   style={{ background: "#EADDFF", color: "#21005D" }}
                 >
-                  احجز ديمو
-                  <ArrowLeft className="w-5 h-5" aria-hidden="true" />
+                  Book a demo
+                  <ArrowRight className="w-5 h-5" aria-hidden="true" />
                 </a>
                 <a
                   href="#demo-features"
@@ -518,26 +573,26 @@ export function TashilDemoSection({ onOpenLegal }: Readonly<TashilDemoSectionPro
                     borderColor: "rgba(234,221,255,0.45)",
                   }}
                 >
-                  استكشف المميزات
+                  Explore features
                 </a>
               </div>
             </div>
 
-            {/* Hero Visual: Connected 3-Phone Panoramic Preview (New App Store Visuals) */}
-            <div className="lg:col-span-6 min-w-0">
+            {/* Hero Visual: Full-bleed on mobile for larger phones, framed on sm+ */}
+            <div className="lg:col-span-6 min-w-0 -mx-4 sm:mx-0">
               <div
-                className="rounded-[28px] p-3 sm:p-4 border overflow-hidden"
+                className="rounded-none sm:rounded-[28px] px-2 py-3 sm:p-4 border-y sm:border overflow-hidden"
                 style={{
                   background: "rgba(33, 0, 93, 0.36)",
                   borderColor: "rgba(234, 221, 255, 0.25)",
                   boxShadow: "var(--md-elevation-4)",
                 }}
               >
-                <div className="grid grid-cols-3 gap-2 sm:gap-3 items-end">
+                <div className="grid grid-cols-3 gap-1.5 sm:gap-3 items-end">
                   {[PANO_SLIDES[0], PANO_SLIDES[1], PANO_SLIDES[3]].map((slide, idx) => (
                     <figure
                       key={slide.id}
-                      className={`m-0 rounded-[18px] overflow-hidden border transition-transform duration-300 ${
+                      className={`m-0 rounded-[14px] sm:rounded-[18px] overflow-hidden border transition-transform duration-300 ${
                         idx === 1 ? "scale-[1.03] z-10" : "opacity-95"
                       }`}
                       style={{
@@ -571,13 +626,14 @@ export function TashilDemoSection({ onOpenLegal }: Readonly<TashilDemoSectionPro
               className="inline-block px-3.5 py-1 rounded-full text-[13px] font-bold mb-3"
               style={{ background: "#EADDFF", color: "#21005D" }}
             >
-              جولة داخل التطبيق
+              Inside the app
             </span>
-            <h2 className="text-[26px] sm:text-[34px] font-extrabold text-on-surface leading-[1.35] m-0">
-              شاشات تطبيق تسهيل للمندوبين والمشرفين
+            <h2 className="text-[26px] sm:text-[34px] font-extrabold text-on-surface leading-[1.25] m-0">
+              Tashil screens for reps &amp; supervisors
             </h2>
             <p className="mt-3 text-[16px] text-on-surface-variant m-0">
-              استعرض الشاشات الفعلية للتطبيق — من تسجيل الحضور والانصراف حتى التقارير المصوّرة والرواتب.
+              Explore the actual app screens — from attendance check-ins to offline photo reports
+              and payroll.
             </p>
           </div>
 
@@ -589,8 +645,13 @@ export function TashilDemoSection({ onOpenLegal }: Readonly<TashilDemoSectionPro
               boxShadow: "var(--md-elevation-2)",
             }}
           >
-            {/* Interactive Slide Selector Chips */}
-            <div className="flex flex-wrap gap-2 justify-center mb-5" role="tablist" aria-label="شاشات تطبيق تسهيل">
+            {/* Interactive Slide Selector Chips: single horizontal snap-scroll row on mobile, centered on lg+ */}
+            <div
+              className="flex flex-nowrap lg:flex-wrap lg:justify-center gap-2 overflow-x-auto pb-2 mb-4 snap-x snap-mandatory"
+              style={{ scrollbarWidth: "none" }}
+              role="tablist"
+              aria-label="Tashil app screens"
+            >
               {PANO_SLIDES.map((slide, idx) => {
                 const isSelected = activeSlide === idx;
                 return (
@@ -600,7 +661,7 @@ export function TashilDemoSection({ onOpenLegal }: Readonly<TashilDemoSectionPro
                     role="tab"
                     aria-selected={isSelected}
                     onClick={() => setActiveSlide(idx)}
-                    className="px-3.5 py-2 rounded-full text-[13px] font-bold transition-colors cursor-pointer border"
+                    className="shrink-0 snap-start whitespace-nowrap px-3.5 py-2 rounded-full text-[13px] font-bold transition-colors cursor-pointer border"
                     style={
                       isSelected
                         ? { background: "#EADDFF", color: "#21005D", borderColor: "#EADDFF" }
@@ -617,8 +678,8 @@ export function TashilDemoSection({ onOpenLegal }: Readonly<TashilDemoSectionPro
               })}
             </div>
 
-            {/* Panoramic Horizontal Strip (snap-scrollable on compact, 6-up connected feel on desktop) */}
-            <div className="flex lg:grid lg:grid-cols-6 gap-2.5 overflow-x-auto pb-2 snap-x snap-mandatory">
+            {/* Panoramic Horizontal Snap-Scroll Row of Larger Frames */}
+            <div className="flex gap-3 overflow-x-auto pb-3 snap-x snap-mandatory">
               {PANO_SLIDES.map((slide, idx) => {
                 const isSelected = activeSlide === idx;
                 return (
@@ -627,11 +688,11 @@ export function TashilDemoSection({ onOpenLegal }: Readonly<TashilDemoSectionPro
                     type="button"
                     onClick={() => setActiveSlide(idx)}
                     aria-label={slide.title}
-                    className={`snap-center shrink-0 w-[68%] sm:w-[38%] lg:w-auto rounded-[18px] overflow-hidden border-2 text-right transition-all cursor-pointer p-0 bg-transparent ${
-                      isSelected ? "scale-[1.02]" : "opacity-85 hover:opacity-100"
+                    className={`snap-center shrink-0 w-[210px] sm:w-[230px] lg:w-[250px] rounded-[20px] overflow-hidden border-2 text-left transition-all cursor-pointer p-0 bg-transparent ${
+                      isSelected ? "scale-[1.01]" : "opacity-85 hover:opacity-100"
                     }`}
                     style={{
-                      borderColor: isSelected ? "#EADDFF" : "rgba(234,221,255,0.2)",
+                      borderColor: isSelected ? "#EADDFF" : "rgba(234,221,255,0.22)",
                     }}
                   >
                     <img
@@ -666,12 +727,12 @@ export function TashilDemoSection({ onOpenLegal }: Readonly<TashilDemoSectionPro
                 decoding="async"
                 className="w-28 sm:w-32 h-auto rounded-[16px] shrink-0 shadow-lg"
               />
-              <div className="text-center sm:text-right">
+              <div className="text-center sm:text-left">
                 <span
                   className="inline-block px-3 py-0.5 rounded-full text-[12px] font-bold mb-2"
                   style={{ background: "#EADDFF", color: "#21005D" }}
                 >
-                  شاشة {PANO_SLIDES[activeSlide].id} من 06
+                  Screen {PANO_SLIDES[activeSlide].id} of 06
                 </span>
                 <h3 className="text-[20px] font-extrabold text-white m-0">
                   {PANO_SLIDES[activeSlide].title}
@@ -705,7 +766,7 @@ export function TashilDemoSection({ onOpenLegal }: Readonly<TashilDemoSectionPro
                   <h3 className="text-[18px] font-extrabold text-on-surface m-0">
                     {f.title}
                   </h3>
-                  <p className="text-[15px] leading-[1.7] text-on-surface-variant m-0">
+                  <p className="text-[15px] leading-[1.6] text-on-surface-variant m-0">
                     {f.body}
                   </p>
                 </article>
@@ -723,13 +784,13 @@ export function TashilDemoSection({ onOpenLegal }: Readonly<TashilDemoSectionPro
               className="inline-block px-3.5 py-1 rounded-full text-[13px] font-bold mb-3"
               style={{ background: "#EADDFF", color: "#21005D" }}
             >
-              خطوات الديمو
+              Demo steps
             </span>
-            <h2 className="text-[26px] sm:text-[34px] font-extrabold text-on-surface leading-[1.35] m-0">
-              كيف يتم الديمو؟
+            <h2 className="text-[26px] sm:text-[34px] font-extrabold text-on-surface leading-[1.25] m-0">
+              How the demo works
             </h2>
             <p className="mt-3 text-[16px] text-on-surface-variant m-0">
-              ثلاث خطوات بسيطة لحجز ديمو لتطبيق تسهيل حسب احتياجات فريقك.
+              Three simple steps to book a Tashil demo tailored to your team&apos;s needs.
             </p>
           </div>
 
@@ -747,7 +808,7 @@ export function TashilDemoSection({ onOpenLegal }: Readonly<TashilDemoSectionPro
                   {s.num}
                 </span>
                 <h3 className="text-[18px] font-extrabold text-on-surface m-0">{s.title}</h3>
-                <p className="text-[15px] leading-[1.7] text-on-surface-variant m-0">{s.body}</p>
+                <p className="text-[15px] leading-[1.6] text-on-surface-variant m-0">{s.body}</p>
               </li>
             ))}
           </ol>
@@ -762,10 +823,10 @@ export function TashilDemoSection({ onOpenLegal }: Readonly<TashilDemoSectionPro
               className="inline-block px-3.5 py-1 rounded-full text-[13px] font-bold mb-3"
               style={{ background: "#EADDFF", color: "#21005D" }}
             >
-              الأسئلة الشائعة
+              FAQ
             </span>
-            <h2 className="text-[26px] sm:text-[34px] font-extrabold text-on-surface leading-[1.35] m-0">
-              إجابات سريعة قبل حجز الديمو
+            <h2 className="text-[26px] sm:text-[34px] font-extrabold text-on-surface leading-[1.25] m-0">
+              Quick answers before you book
             </h2>
           </div>
 
@@ -783,7 +844,7 @@ export function TashilDemoSection({ onOpenLegal }: Readonly<TashilDemoSectionPro
                     aria-hidden="true"
                   />
                 </summary>
-                <p className="mt-3 mb-0 text-[15px] leading-[1.75] text-on-surface-variant">
+                <p className="mt-3 mb-0 text-[15px] leading-[1.65] text-on-surface-variant">
                   {item.a}
                 </p>
               </details>
@@ -803,19 +864,19 @@ export function TashilDemoSection({ onOpenLegal }: Readonly<TashilDemoSectionPro
                   className="inline-block px-3.5 py-1 rounded-full text-[13px] font-bold mb-3"
                   style={{ background: "#EADDFF", color: "#21005D" }}
                 >
-                  ابدأ الآن
+                  Get started
                 </span>
-                <h2 className="text-[26px] sm:text-[32px] font-extrabold text-on-surface leading-[1.3] m-0">
-                  احجز ديمو لتطبيق تسهيل
+                <h2 className="text-[26px] sm:text-[32px] font-extrabold text-on-surface leading-[1.25] m-0">
+                  Book a Tashil demo
                 </h2>
                 <p className="mt-2.5 text-[16px] text-on-surface-variant m-0">
-                  ابعت بياناتك وهنتواصل معاك لتنسيق موعد الديمو.
+                  Send your details and we will reach out to coordinate your demo session.
                 </p>
               </div>
 
               <div className="flex flex-col gap-3">
                 <h3 className="text-[16px] font-extrabold text-on-surface m-0">
-                  أو تواصل معنا مباشرة عبر الهاتف أو واتساب
+                  Or contact us directly by phone or WhatsApp
                 </h3>
 
                 {/* Egypt Contact Card */}
@@ -825,7 +886,7 @@ export function TashilDemoSection({ onOpenLegal }: Readonly<TashilDemoSectionPro
                       className="px-2.5 py-0.5 rounded-full text-[12px] font-extrabold"
                       style={{ background: "#EADDFF", color: "#21005D" }}
                     >
-                      مصر
+                      Egypt
                     </span>
                     <strong className="text-[16px] text-on-surface">
                       <span dir="ltr" style={{ unicodeBidi: "isolate" }}>
@@ -845,11 +906,11 @@ export function TashilDemoSection({ onOpenLegal }: Readonly<TashilDemoSectionPro
                       style={{ background: "#EADDFF", color: "#21005D" }}
                     >
                       <MessageCircle className="w-4 h-4" aria-hidden="true" />
-                      واتساب مصر
+                      WhatsApp Egypt
                     </a>
                     <a
                       href="tel:+201211857725"
-                      aria-label="اتصال +20 121 185 7725"
+                      aria-label="Call +20 121 185 7725"
                       onClick={() =>
                         trackDemoEvent("call_click", {
                           country: "EG",
@@ -859,7 +920,7 @@ export function TashilDemoSection({ onOpenLegal }: Readonly<TashilDemoSectionPro
                       className="md-btn md-btn-outlined min-h-[40px] px-4 rounded-full text-[14px] font-bold"
                     >
                       <Phone className="w-4 h-4" aria-hidden="true" />
-                      اتصال
+                      Call
                     </a>
                   </div>
                 </div>
@@ -871,7 +932,7 @@ export function TashilDemoSection({ onOpenLegal }: Readonly<TashilDemoSectionPro
                       className="px-2.5 py-0.5 rounded-full text-[12px] font-extrabold"
                       style={{ background: "#EADDFF", color: "#21005D" }}
                     >
-                      الإمارات
+                      UAE
                     </span>
                     <strong className="text-[16px] text-on-surface">
                       <span dir="ltr" style={{ unicodeBidi: "isolate" }}>
@@ -891,11 +952,11 @@ export function TashilDemoSection({ onOpenLegal }: Readonly<TashilDemoSectionPro
                       style={{ background: "#EADDFF", color: "#21005D" }}
                     >
                       <MessageCircle className="w-4 h-4" aria-hidden="true" />
-                      واتساب الإمارات
+                      WhatsApp UAE
                     </a>
                     <a
                       href="tel:+971558715615"
-                      aria-label="اتصال +971 55 871 5615"
+                      aria-label="Call +971 55 871 5615"
                       onClick={() =>
                         trackDemoEvent("call_click", {
                           country: "AE",
@@ -905,7 +966,7 @@ export function TashilDemoSection({ onOpenLegal }: Readonly<TashilDemoSectionPro
                       className="md-btn md-btn-outlined min-h-[40px] px-4 rounded-full text-[14px] font-bold"
                     >
                       <Phone className="w-4 h-4" aria-hidden="true" />
-                      اتصال
+                      Call
                     </a>
                   </div>
                 </div>
@@ -914,7 +975,7 @@ export function TashilDemoSection({ onOpenLegal }: Readonly<TashilDemoSectionPro
                 <div className="flex flex-col gap-1.5 pt-1 text-[14px] text-on-surface-variant">
                   <p className="m-0 flex items-center gap-2">
                     <Clock className="w-4 h-4 shrink-0 text-on-surface-variant" aria-hidden="true" />
-                    <span>الأحد – الخميس: 9 ص – 6 م (GMT+2 / GMT+4)</span>
+                    <span>Sun – Thu: 9 AM – 6 PM (GMT+2 / GMT+4)</span>
                   </p>
                   <p className="m-0 flex items-center gap-2">
                     <Mail className="w-4 h-4 shrink-0 text-on-surface-variant" aria-hidden="true" />
@@ -947,10 +1008,11 @@ export function TashilDemoSection({ onOpenLegal }: Readonly<TashilDemoSectionPro
                       <CheckCircle2 className="w-8 h-8" />
                     </span>
                     <h3 className="text-[22px] font-extrabold text-on-surface m-0">
-                      تم استلام طلبك بنجاح!
+                      Request received!
                     </h3>
                     <p className="text-[16px] text-on-surface-variant max-w-md m-0">
-                      شكراً لتواصلك مع فريق «تسهيل». هنتواصل معاك لتحديد موعد الديمو.
+                      Thank you for contacting the Tashil team. We will reach out to schedule your
+                      demo.
                     </p>
                     <div className="flex flex-wrap justify-center gap-3 pt-2">
                       <button
@@ -958,7 +1020,7 @@ export function TashilDemoSection({ onOpenLegal }: Readonly<TashilDemoSectionPro
                         onClick={resetForm}
                         className="md-btn md-btn-outlined px-5 rounded-full font-bold"
                       >
-                        إرسال طلب آخر
+                        Send another request
                       </button>
                       <a
                         href={WA_EG_URL}
@@ -970,7 +1032,7 @@ export function TashilDemoSection({ onOpenLegal }: Readonly<TashilDemoSectionPro
                         className="md-btn px-5 rounded-full font-bold"
                         style={{ background: "#EADDFF", color: "#21005D" }}
                       >
-                        تواصل عبر واتساب
+                        Chat on WhatsApp
                       </a>
                     </div>
                   </div>
@@ -1016,7 +1078,7 @@ export function TashilDemoSection({ onOpenLegal }: Readonly<TashilDemoSectionPro
                       {/* Full Name */}
                       <div className="flex flex-col gap-1.5">
                         <label htmlFor="demo-name" className="text-[14px] font-bold text-on-surface">
-                          الاسم الكامل <span className="text-error" aria-hidden="true">*</span>
+                          Full name <span className="text-error" aria-hidden="true">*</span>
                         </label>
                         <input
                           ref={(el) => {
@@ -1029,7 +1091,7 @@ export function TashilDemoSection({ onOpenLegal }: Readonly<TashilDemoSectionPro
                           minLength={2}
                           maxLength={120}
                           autoComplete="name"
-                          placeholder="مثال: أحمد محمود"
+                          placeholder="e.g., Ahmed Mahmoud"
                           value={form.name}
                           onChange={(e) => updateField("name", e.target.value)}
                           aria-invalid={Boolean(fieldErrors.name) || undefined}
@@ -1044,7 +1106,7 @@ export function TashilDemoSection({ onOpenLegal }: Readonly<TashilDemoSectionPro
                       {/* Company */}
                       <div className="flex flex-col gap-1.5">
                         <label htmlFor="demo-company" className="text-[14px] font-bold text-on-surface">
-                          اسم الشركة <span className="text-error" aria-hidden="true">*</span>
+                          Company name <span className="text-error" aria-hidden="true">*</span>
                         </label>
                         <input
                           ref={(el) => {
@@ -1057,7 +1119,7 @@ export function TashilDemoSection({ onOpenLegal }: Readonly<TashilDemoSectionPro
                           minLength={2}
                           maxLength={120}
                           autoComplete="organization"
-                          placeholder="مثال: شركة النور للتوزيع"
+                          placeholder="e.g., Al Noor Distribution"
                           value={form.company}
                           onChange={(e) => updateField("company", e.target.value)}
                           aria-invalid={Boolean(fieldErrors.company) || undefined}
@@ -1072,7 +1134,7 @@ export function TashilDemoSection({ onOpenLegal }: Readonly<TashilDemoSectionPro
                       {/* Country */}
                       <div className="flex flex-col gap-1.5">
                         <label htmlFor="demo-country" className="text-[14px] font-bold text-on-surface">
-                          الدولة <span className="text-error" aria-hidden="true">*</span>
+                          Country <span className="text-error" aria-hidden="true">*</span>
                         </label>
                         <select
                           ref={(el) => {
@@ -1087,9 +1149,9 @@ export function TashilDemoSection({ onOpenLegal }: Readonly<TashilDemoSectionPro
                           aria-describedby="demo-err-country"
                           className={fieldInputClass(Boolean(fieldErrors.country))}
                         >
-                          <option value="">اختر الدولة</option>
-                          <option value="EG">مصر</option>
-                          <option value="AE">الإمارات العربية المتحدة</option>
+                          <option value="">Select country</option>
+                          <option value="EG">Egypt</option>
+                          <option value="AE">United Arab Emirates</option>
                         </select>
                         <span id="demo-err-country" role="alert" className="min-h-[18px] text-[13px] font-semibold text-error">
                           {fieldErrors.country || ""}
@@ -1099,7 +1161,7 @@ export function TashilDemoSection({ onOpenLegal }: Readonly<TashilDemoSectionPro
                       {/* Phone */}
                       <div className="flex flex-col gap-1.5">
                         <label htmlFor="demo-phone" className="text-[14px] font-bold text-on-surface">
-                          رقم الهاتف / واتساب <span className="text-error" aria-hidden="true">*</span>
+                          Phone / WhatsApp <span className="text-error" aria-hidden="true">*</span>
                         </label>
                         <input
                           ref={(el) => {
@@ -1128,7 +1190,7 @@ export function TashilDemoSection({ onOpenLegal }: Readonly<TashilDemoSectionPro
                       {/* Work Email */}
                       <div className="flex flex-col gap-1.5">
                         <label htmlFor="demo-email" className="text-[14px] font-bold text-on-surface">
-                          البريد الإلكتروني للعمل <span className="text-error" aria-hidden="true">*</span>
+                          Work email <span className="text-error" aria-hidden="true">*</span>
                         </label>
                         <input
                           ref={(el) => {
@@ -1156,7 +1218,7 @@ export function TashilDemoSection({ onOpenLegal }: Readonly<TashilDemoSectionPro
                       {/* Team Size */}
                       <div className="flex flex-col gap-1.5">
                         <label htmlFor="demo-team-size" className="text-[14px] font-bold text-on-surface">
-                          حجم الفريق <span className="text-error" aria-hidden="true">*</span>
+                          Team size <span className="text-error" aria-hidden="true">*</span>
                         </label>
                         <select
                           ref={(el) => {
@@ -1171,12 +1233,12 @@ export function TashilDemoSection({ onOpenLegal }: Readonly<TashilDemoSectionPro
                           aria-describedby="demo-err-team_size"
                           className={fieldInputClass(Boolean(fieldErrors.team_size))}
                         >
-                          <option value="">اختر حجم الفريق</option>
-                          <option value="1-15">1 – 15 موظفاً</option>
-                          <option value="16-50">16 – 50 موظفاً</option>
-                          <option value="51-150">51 – 150 موظفاً</option>
-                          <option value="151-500">151 – 500 موظف</option>
-                          <option value="500+">أكثر من 500 موظف</option>
+                          <option value="">Select team size</option>
+                          <option value="1-15">1 – 15 employees</option>
+                          <option value="16-50">16 – 50 employees</option>
+                          <option value="51-150">51 – 150 employees</option>
+                          <option value="151-500">151 – 500 employees</option>
+                          <option value="500+">500+ employees</option>
                         </select>
                         <span id="demo-err-team_size" role="alert" className="min-h-[18px] text-[13px] font-semibold text-error">
                           {fieldErrors.team_size || ""}
@@ -1186,7 +1248,7 @@ export function TashilDemoSection({ onOpenLegal }: Readonly<TashilDemoSectionPro
                       {/* Preferred Time (Optional, defaults to anytime) */}
                       <div className="flex flex-col gap-1.5 sm:col-span-2">
                         <label htmlFor="demo-preferred-time" className="text-[14px] font-bold text-on-surface">
-                          الوقت المفضل للتواصل (اختياري)
+                          Preferred contact time (optional)
                         </label>
                         <select
                           ref={(el) => {
@@ -1200,10 +1262,10 @@ export function TashilDemoSection({ onOpenLegal }: Readonly<TashilDemoSectionPro
                           aria-describedby="demo-err-preferred_time"
                           className={fieldInputClass(Boolean(fieldErrors.preferred_time))}
                         >
-                          <option value="anytime">أي وقت</option>
-                          <option value="morning">صباحاً (9:00 ص – 12:00 ظ)</option>
-                          <option value="afternoon">ظهراً (12:00 ظ – 3:00 ع)</option>
-                          <option value="evening">مساءً (3:00 ع – 6:00 م)</option>
+                          <option value="anytime">Any time</option>
+                          <option value="morning">Morning (9:00 AM – 12:00 PM)</option>
+                          <option value="afternoon">Afternoon (12:00 PM – 3:00 PM)</option>
+                          <option value="evening">Evening (3:00 PM – 6:00 PM)</option>
                         </select>
                         <span id="demo-err-preferred_time" role="alert" className="min-h-[18px] text-[13px] font-semibold text-error">
                           {fieldErrors.preferred_time || ""}
@@ -1221,29 +1283,29 @@ export function TashilDemoSection({ onOpenLegal }: Readonly<TashilDemoSectionPro
                       {loading ? (
                         <>
                           <Loader2 className="w-5 h-5 animate-spin" aria-hidden="true" />
-                          جارٍ إرسال طلبك...
+                          Sending your request...
                         </>
                       ) : (
-                        "احجز ديمو"
+                        "Book a demo"
                       )}
                     </button>
 
                     <p className="text-[13px] text-on-surface-variant text-center m-0">
-                      بنستخدم بياناتك للتواصل بخصوص طلب الديمو بس —{" "}
+                      We use your details only to follow up on your demo request —{" "}
                       {onOpenLegal ? (
                         <button
                           type="button"
                           onClick={() => onOpenLegal("privacy")}
                           className="font-bold underline underline-offset-4 text-primary bg-transparent border-0 p-0 cursor-pointer"
                         >
-                          سياسة الخصوصية
+                          Privacy Policy
                         </button>
                       ) : (
                         <a
                           href="/#privacy-policy"
                           className="font-bold underline underline-offset-4 text-primary"
                         >
-                          سياسة الخصوصية
+                          Privacy Policy
                         </a>
                       )}
                       .
