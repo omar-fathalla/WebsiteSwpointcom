@@ -18,6 +18,20 @@ This directory contains the database migration, Edge Functions, and configuratio
 | `TURNSTILE_SECRET_KEY` | Required only when `TURNSTILE_ENABLED=true` | Supabase Function Secret | `demo-lead` |
 | `ALLOW_LOCALHOST_CORS` | Optional (`"true"` for local dev only; off in production) | Supabase Function Secret | `demo-lead` |
 
+> **Warning:** Do NOT set `TURNSTILE_ENABLED=true` until the Turnstile widget is on the page, otherwise every submission is blocked.
+
+## Data Retention (`client_ip` & `user_agent`)
+
+`public.demo_leads` stores `client_ip` and `user_agent` solely for rate limiting and abuse diagnostics. Purge (nullify) these fields after **90 days** via a scheduled job (e.g. `pg_cron`) or periodic maintenance query:
+
+```sql
+update public.demo_leads
+set client_ip = null,
+    user_agent = null
+where created_at < now() - interval '90 days'
+  and (client_ip is not null or user_agent is not null);
+```
+
 ## Deploy Commands
 
 Run these from the repository root after authenticating with the Supabase CLI (`supabase login`):

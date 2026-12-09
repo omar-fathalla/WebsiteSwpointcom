@@ -27,6 +27,8 @@ create table if not exists public.demo_leads (
 );
 
 comment on table public.demo_leads is 'Demo requests submitted from www.sw-point.com/demo/ for Tashil.';
+comment on column public.demo_leads.client_ip is 'Client IP captured for rate limiting; purge/nullify after 90 days per data retention policy.';
+comment on column public.demo_leads.user_agent is 'Request User-Agent captured for abuse diagnostics; purge/nullify after 90 days per data retention policy.';
 
 create index if not exists demo_leads_created_at_idx
   on public.demo_leads (created_at desc);
@@ -87,10 +89,10 @@ returns table (
 )
 language plpgsql
 security definer
-set search_path = public
+set search_path = ''
 as $$
 declare
-  v_window_start timestamptz := now() - make_interval(secs => p_window_seconds);
+  v_window_start timestamptz := pg_catalog.now() - pg_catalog.make_interval(secs => p_window_seconds);
   v_global_count integer;
   v_ip_count integer;
   v_email_count integer;
@@ -98,7 +100,7 @@ declare
   v_lead_id uuid;
 begin
   -- Serialize rate-limit checks + insert inside this transaction.
-  perform pg_advisory_xact_lock(hashtext('public.demo_leads.rate_limit'));
+  perform pg_catalog.pg_advisory_xact_lock(pg_catalog.hashtext('public.demo_leads.rate_limit'));
 
   select count(*) into v_global_count
   from public.demo_leads
@@ -114,7 +116,7 @@ begin
       insert into public.demo_lead_alerts (alert_type, details)
       values (
         'global_hourly_cap',
-        jsonb_build_object('count', v_global_count, 'limit', p_global_limit)
+        pg_catalog.jsonb_build_object('count', v_global_count, 'limit', p_global_limit)
       );
       return query select 'global_rate_limited'::text, null::uuid, true;
     else
