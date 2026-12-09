@@ -7,7 +7,7 @@ Self-contained Firebase Functions v2 (Node 22, `europe-west1`) + Firestore backe
 
 ## Collections
 
-- `demo_leads`: Stores validated demo requests (`createdAt` server timestamp, form fields, UTM/referrer attribution, `source`, `user_agent`, `email_sent`, and optional `resend_email_id`).
+- `demo_leads`: Stores validated demo requests (`createdAt` server timestamp, form fields, UTM/referrer attribution, `source`, `user_agent`, `email_sent`, and optional `smtp_message_id`).
 - `demo_lead_limits`: Hourly rate-limit counters (`100/hr` global, `5/hr` per hashed IP, `3/hr` per hashed normalized email) with an `expiresAt` timestamp for automatic Firestore TTL cleanup. Raw IPs and emails are never stored in limiter document IDs (SHA-256 hashes are used).
 
 ## 1. Install & Verify Locally
@@ -21,19 +21,23 @@ npm test
 
 ## 2. Configure Secrets & Parameters
 
-From `firebase/`, select your target Firebase project (`firebase use <PROJECT_ID>`) and set the required Resend API key secret:
+From `firebase/`, select your target Firebase project (`firebase use switch-point-web`) and set the Gmail SMTP secrets (Google App Password for `support@sw-point.com`):
 
 ```bash
 cd firebase
-firebase functions:secrets:set RESEND_API_KEY
+firebase functions:secrets:set GMAIL_SMTP_USER
+firebase functions:secrets:set GMAIL_SMTP_PASS
 ```
+
+- `GMAIL_SMTP_USER`: Gmail/Workspace account address (e.g. `support@sw-point.com`).
+- `GMAIL_SMTP_PASS`: 16-character Google App Password for that account.
 
 Optional runtime parameters (defined via `firebase-functions/params`, prompted or passed via `.env.<PROJECT_ID>`):
 
 | Parameter | Type | Default | Notes |
 | --- | --- | --- | --- |
 | `ALLOW_LOCALHOST_CORS` | boolean | `false` | Set `true` only for local dev testing against `http://localhost:*` or `http://127.0.0.1:*`. |
-| `EMAIL_FROM` | string | `Switch Point <support@sw-point.com>` | Verified sender address in Resend. |
+| `EMAIL_FROM` | string | `Switch Point <support@sw-point.com>` | Sender address for Gmail SMTP. |
 | `TURNSTILE_ENABLED` | boolean | `false` | Keep `false` unless Turnstile is wired in the frontend and `TURNSTILE_SECRET_KEY` is configured. |
 
 ## 3. Deploy the Function

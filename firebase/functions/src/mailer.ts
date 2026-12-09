@@ -1,3 +1,4 @@
+import nodemailer from "nodemailer";
 import { ValidatedDemoLead, escapeHtml, sanitizeHeaderValue } from "./validation";
 
 export const SUPPORT_RECIPIENT = "support@sw-point.com";
@@ -14,6 +15,11 @@ const PREFERRED_TIME_LABELS: Record<string, string> = {
   anytime: "Any time",
 };
 
+export interface GmailSmtpCredentials {
+  user: string;
+  pass: string;
+}
+
 export interface MailMessage {
   from: string;
   to: string[];
@@ -24,39 +30,39 @@ export interface MailMessage {
 
 export interface MailSendResult {
   ok: boolean;
-  status: number;
-  id: string | null;
+  messageId: string | null;
 }
 
 /**
- * Email delivery provider backed by the Resend HTTP API.
- * Isolated in this module so it can be swapped to SMTP (e.g. nodemailer) later
- * without touching the HTTP handler or Firestore transaction logic.
+ * Email delivery provider backed by Gmail SMTP (smtp.gmail.com:465, TLS) via nodemailer.
+ * Isolated in this module so the transport can be swapped without touching
+ * the HTTP handler or Firestore transaction logic.
  */
-export async function sendMailViaResend(
-  apiKey: string,
+export async function sendMailViaGmailSmtp(
+  credentials: GmailSmtpCredentials,
   message: MailMessage,
 ): Promise<MailSendResult> {
-  const res = await fetch("https://api.resend.com/emails", {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${apiKey}`,
-      "Content-Type": "application/json",
+  const transporter = nodemailer.createTransport({
+    host: "smtp.gmail.com",
+    port: 465,
+    secure: true,
+    auth: {
+      user: credentials.user,
+      pass: credentials.pass,
     },
-    body: JSON.stringify({
-      from: message.from,
-      to: message.to,
-      ...(message.replyTo ? { reply_to: message.replyTo } : {}),
-      subject: message.subject,
-      html: message.html,
-    }),
   });
 
-  const data = (await res.json().catch(() => ({}))) as { id?: unknown };
+  const info = await transporter.sendMail({
+    from: message.from,
+    to: message.to.join(", "),
+    ...(message.replyTo ? { replyTo: message.replyTo } : {}),
+    subject: message.subject,
+    html: message.html,
+  });
+
   return {
-    ok: res.ok,
-    status: res.status,
-    id: typeof data?.id === "string" ? data.id : null,
+    ok: true,
+    messageId: typeof info.messageId === "string" ? info.messageId : null,
   };
 }
 

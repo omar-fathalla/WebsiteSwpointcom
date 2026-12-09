@@ -6,14 +6,13 @@ import { defineBoolean, defineSecret, defineString } from "firebase-functions/pa
 import {
   SUPPORT_RECIPIENT,
   buildDemoLeadEmail,
-  sendMailViaResend,
+  sendMailViaGmailSmtp,
 } from "./mailer";
 import { LEADS_COLLECTION, submitDemoLeadWithRateLimit } from "./rateLimit";
 import {
   GLOBAL_HOURLY_CAP,
   MAX_BODY_BYTES,
   buildCorsHeaders,
-  escapeHtml,
   extractClientIp,
   isAllowedOrigin,
   normalizeOptionalString,
@@ -23,7 +22,8 @@ import {
 initializeApp();
 const db = getFirestore();
 
-const RESEND_API_KEY = defineSecret("RESEND_API_KEY");
+const GMAIL_SMTP_USER = defineSecret("GMAIL_SMTP_USER");
+const GMAIL_SMTP_PASS = defineSecret("GMAIL_SMTP_PASS");
 const ALLOW_LOCALHOST_CORS = defineBoolean("ALLOW_LOCALHOST_CORS", { default: false });
 const EMAIL_FROM = defineString("EMAIL_FROM", {
   default: "Switch Point <support@sw-point.com>",
@@ -46,7 +46,7 @@ export const demoLead = onRequest(
     maxInstances: 5,
     memory: "256MiB",
     timeoutSeconds: 30,
-    secrets: [RESEND_API_KEY],
+    secrets: [GMAIL_SMTP_USER, GMAIL_SMTP_PASS],
   },
   async (req, res) => {
     const allowLocalhost = ALLOW_LOCALHOST_CORS.value();
@@ -144,7 +144,9 @@ export const demoLead = onRequest(
       return;
     }
 
-    const resendApiKey = RESEND_API_KEY.value()?.trim() || "";
+    const smtpUser = GMAIL_SMTP_USER.value()?.trim() || "";
+    const smtpPass = GMAIL_SMTP_PASS.value()?.trim() || "";
+    const hasSmtpCredentials = Boolean(smtpUser && smtpPass);
     const fromAddress = EMAIL_FROM.value().trim() || "Switch Point <support@sw-point.com>";
 
     if (txResult.status === "global_rate_limited") {
@@ -152,18 +154,19 @@ export const demoLead = onRequest(
         limit: GLOBAL_HOURLY_CAP,
         shouldAlert: txResult.shouldAlert,
       });
-      if (txResult.shouldAlert && resendApiKey) {
+      if (txResult.shouldAlert && hasSmtpCredentials) {
         try {
-          await sendMailViaResend(resendApiKey, {
-            from: fromAddress,
-            to: [SUPPORT_RECIPIENT],
-            subject: "[Alert] Tashil /demo/ global hourly rate limit reached",
-            html: `<p>The global hourly cap (${GLOBAL_HOURLY_CAP} leads/hour) for <code>demoLead</code> was reached. Subsequent requests in this window are being rate-limited (429). Check the Firestore <code>${LEADS_COLLECTION}</code> collection for potential spam activity.</p>`,
-          });
-        } catch (alertErr) {
-          logger.error("Failed to send global-cap alert email", {
-            reason: alertErr instanceof Error ? alertErr.message : "unknown_error",
-          });
+          await sendMailViaGmailSmtp(
+            { user: smtpUser, pass: smtpPass },
+            {
+              from: fromAddress,
+              to: [SUPPORT_RECIPIENT],
+              subject: "[Alert] Tashil /demo/ global hourly rate limit reached",
+              html: `<p>The global hourly cap (${GLOBAL_HOURLY_CAP} leads/hour) for <code>demoLead</code> was reached. Subsequent requests in this window are being rate-limited (429). Check the Firestore <code>${LEADS_COLLECTION}</code> collection for potential spam activity.</p>`,
+            },
+          );
+        } catch {
+          logger.error("Failed to send global-cap alert email");
         }
       }
       res.set("Retry-After", "3600");
@@ -185,11 +188,8 @@ export const demoLead = onRequest(
 
     const leadId = txResult.leadId;
 
-    if (!resendApiKey) {
-      logger.error("[ALERT] demo_lead_saved_without_email", {
-        lead_id: leadId,
-        reason: "RESEND_API_KEY is not configured",
-      });
+    if (!hasSmtpCredentials) {
+      logger.error("[ALERT] demo_lead_saved_without_email", { lead_id: leadId });
       res.status(200).json({
         success: true,
         lead_id: leadId,
@@ -200,34 +200,11 @@ export const demoLead = onRequest(
 
     try {
       const mail = buildDemoLeadEmail(leadId, lead, fromAddress);
-      const emailRes = await sendMailViaResend(resendApiKey, mail);
-
-      if (!emailRes.ok) {
-        logger.error("[ALERT] demo_lead_saved_without_email", {
-          lead_id: leadId,
-          reason: `Resend API error (${emailRes.status})`,
-        });
-        try {
-          await sendMailViaResend(resendApiKey, {
-            from: fromAddress,
-            to: [SUPPORT_RECIPIENT],
-            subject: `[Alert] Tashil demo lead saved without notification (${escapeHtml(leadId)})`,
-            html: `<p>Lead <code>${escapeHtml(leadId)}</code> was saved in Firestore <code>${LEADS_COLLECTION}</code>, but the formatted notification email failed with HTTP ${emailRes.status}.</p>`,
-          });
-        } catch {
-          // Already logged above
-        }
-        res.status(200).json({
-          success: true,
-          lead_id: leadId,
-          email_queued: false,
-        });
-        return;
-      }
+      const emailRes = await sendMailViaGmailSmtp({ user: smtpUser, pass: smtpPass }, mail);
 
       await db.collection(LEADS_COLLECTION).doc(leadId).update({
         email_sent: true,
-        ...(emailRes.id ? { resend_email_id: emailRes.id } : {}),
+        ...(emailRes.messageId ? { smtp_message_id: emailRes.messageId } : {}),
       });
 
       res.status(200).json({
@@ -235,11 +212,8 @@ export const demoLead = onRequest(
         lead_id: leadId,
         email_queued: true,
       });
-    } catch (err) {
-      logger.error("[ALERT] demo_lead_saved_without_email", {
-        lead_id: leadId,
-        reason: err instanceof Error ? err.message : "unknown_error",
-      });
+    } catch {
+      logger.error("[ALERT] demo_lead_saved_without_email", { lead_id: leadId });
       res.status(200).json({
         success: true,
         lead_id: leadId,
