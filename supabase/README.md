@@ -59,6 +59,6 @@ supabase functions deploy server
 ## Going Live with `/demo/`
 
 Before indexing `/demo/` in search engines:
-1. Change `<meta name="robots" content="noindex, nofollow" />` and `<meta name="googlebot" content="noindex, nofollow" />` in `public/demo/index.html` to `index, follow`.
+1. Update the `/demo` route metadata in `src/app/App.tsx` to change `robots` and `googlebot` from `noindex, nofollow` to `index, follow`.
 2. Add `https://www.sw-point.com/demo/` to `public/sitemap.xml` (and the sitemap route in `supabase/functions/server/index.tsx` if used).
-3. Consider adding a dedicated standalone privacy policy route if desired (currently `/demo/` links to the existing `/#privacy-policy` modal on `/`).
+3. Consider adding a dedicated standalone privacy policy route if desired (currently `/demo/` opens the existing `/#privacy-policy` modal).

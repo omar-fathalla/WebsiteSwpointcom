@@ -2,7 +2,7 @@ import { CartButton } from "./cart/CartDrawer";
 import { useLocation, useNavigate } from "react-router";
 import { useState, useEffect, useCallback } from "react";
 import { motion, AnimatePresence, useReducedMotion } from "motion/react";
-import { Menu, X, Moon, Sun, Package, Briefcase, Repeat, Info, ShieldCheck, Mail, Send } from "lucide-react";
+import { Menu, X, Moon, Sun, Package, Briefcase, Repeat, Info, ShieldCheck, Mail, Send, PlayCircle } from "lucide-react";
 import { Logo } from "../md3/Logo";
 import { Scrim, useModal } from "../md3/Dialog";
 import { tEnter, tExit } from "../md3/motion";
@@ -14,6 +14,7 @@ interface NavigationProps {
 
 const NAV_LINKS: { label: string; href: string; legalTab?: string; icon: typeof Package }[] = [
   { label: "Products", href: "#products", icon: Package },
+  { label: "Tashil Demo", href: "/demo", icon: PlayCircle },
   { label: "Studio", href: "/works", icon: Briefcase },
   { label: "Subscriptions", href: "#subscriptions", icon: Repeat },
   { label: "About Us", href: "#about-us", legalTab: "about", icon: Info },
@@ -31,6 +32,7 @@ export function Navigation({ onOpenLegal }: Readonly<NavigationProps>) {
   const closeDrawer = useCallback(() => setDrawerOpen(false), []);
   const drawerRef = useModal(drawerOpen, closeDrawer);
   const onWorks = location.pathname.replace(/\/$/, "") === "/works";
+  const onDemo = location.pathname.replace(/\/$/, "") === "/demo";
 
   /** "/works" → route; "#x" → scroll on home, or go to "/#x" from other pages. */
   const goTo = (href: string) => {
@@ -63,7 +65,8 @@ export function Navigation({ onOpenLegal }: Readonly<NavigationProps>) {
     else goTo(link.href);
   };
 
-  const isActive = (href: string) => (href === "/works" ? onWorks : false);
+  const isActive = (href: string) =>
+    href === "/works" ? onWorks : href === "/demo" ? onDemo : false;
   const ThemeIcon = mode === "dark" ? Sun : Moon;
 
   return (
