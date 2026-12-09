@@ -3,3 +3,5 @@ dist
 .DS_Store
 .vscode
 angular/
+firebase/functions/lib/
+firebase/functions/node_modules/

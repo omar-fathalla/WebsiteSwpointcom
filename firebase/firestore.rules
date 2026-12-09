@@ -1,0 +1,19 @@
+// IMPORTANT: MERGE these rules into the target Firebase project's existing
+// firestore.rules file. Do NOT replace existing rules with this snippet.
+// No catch-all rule is included intentionally.
+
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Tashil /demo form submissions — written exclusively by the demoLead Cloud Function via Admin SDK.
+    match /demo_leads/{leadId} {
+      allow read, write: if false;
+    }
+
+    // Hourly rate-limit counters (TTL on expiresAt) — Admin SDK only.
+    match /demo_lead_limits/{limitId} {
+      allow read, write: if false;
+    }
+  }
+}

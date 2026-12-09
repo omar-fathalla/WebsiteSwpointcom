@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from "react";
+import { DEMO_LEAD_URL } from "../../services/demoEndpoint";
 import {
   QrCode,
   ShieldAlert,
@@ -51,7 +52,6 @@ declare global {
   }
 }
 
-const DEMO_ENDPOINT = "https://jothqlhfefptrgtvjqpr.supabase.co/functions/v1/demo-lead";
 const STORAGE_KEY = "tashil_demo_attribution_v1";
 const UTM_KEYS = ["utm_source", "utm_medium", "utm_campaign", "utm_term", "utm_content"] as const;
 const VALID_TEAM_SIZES = new Set(["1-15", "16-50", "51-150", "151-500", "500+"]);
@@ -423,7 +423,7 @@ export function TashilDemoSection({ onOpenLegal }: Readonly<TashilDemoSectionPro
 
     setLoading(true);
     try {
-      const res = await fetch(DEMO_ENDPOINT, {
+      const res = await fetch(DEMO_LEAD_URL, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),

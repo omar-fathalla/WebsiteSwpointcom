@@ -169,43 +169,22 @@ Allow: /`;
   });
 });
 
-function escapeHtml(value: string): string {
-  return value
-    .replaceAll("&", "&amp;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;")
-    .replaceAll('"', "&quot;")
-    .replaceAll("'", "&#39;");
-}
-
-function sanitizeHeaderValue(value: string): string {
-  return value.replace(/[\r\n]+/g, " ").trim();
-}
-
 // Send contact form email via Resend
 app.post("/make-server-101cd544/send-email", async (c) => {
   try {
-    const body = await c.req.json();
-    const rawName = typeof body?.name === "string" ? body.name.trim() : "";
-    const rawEmail = typeof body?.email === "string" ? body.email.trim() : "";
-    const rawMessage = typeof body?.message === "string" ? body.message.trim() : "";
+    const { name, email, message } = await c.req.json();
 
-    if (!rawName || !rawEmail || !rawMessage) {
+    if (!name || !email || !message) {
       return c.json({ error: "Missing required fields: name, email, message" }, 400);
     }
 
     const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
     if (!RESEND_API_KEY) {
-      console.error("Error: RESEND_API_KEY environment variable is not set");
+      console.log("Error: RESEND_API_KEY environment variable is not set");
       return c.json({ error: "Email service not configured" }, 500);
     }
 
-    const safeName = escapeHtml(rawName);
-    const safeEmail = escapeHtml(rawEmail);
-    const safeMessage = escapeHtml(rawMessage);
-    const safeMailto = encodeURIComponent(rawEmail);
-    const headerName = sanitizeHeaderValue(rawName);
-    const headerEmail = sanitizeHeaderValue(rawEmail);
+    console.log(`RESEND_API_KEY loaded — length: ${RESEND_API_KEY.length}, starts with: ${RESEND_API_KEY.substring(0, 6)}, ends with: ${RESEND_API_KEY.slice(-4)}`);
 
     const htmlBody = `
       <div style="font-family: 'Roboto', Arial, sans-serif; max-width: 600px; margin: 0 auto; background: #0d1117; color: #e6edf3; padding: 32px; border-radius: 16px;">
@@ -216,19 +195,19 @@ app.post("/make-server-101cd544/send-email", async (c) => {
           <tr>
             <td style="padding: 10px 0; border-bottom: 1px solid rgba(189,195,206,0.1);">
               <span style="font-size: 11px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: #5BA8FF;">From</span><br/>
-              <span style="font-size: 16px; color: #e6edf3;">${safeName}</span>
+              <span style="font-size: 16px; color: #e6edf3;">${name}</span>
             </td>
           </tr>
           <tr>
             <td style="padding: 10px 0; border-bottom: 1px solid rgba(189,195,206,0.1);">
               <span style="font-size: 11px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: #5BA8FF;">Reply To</span><br/>
-              <a href="mailto:${safeMailto}" style="font-size: 16px; color: #26C6B0; text-decoration: none;">${safeEmail}</a>
+              <a href="mailto:${email}" style="font-size: 16px; color: #26C6B0; text-decoration: none;">${email}</a>
             </td>
           </tr>
           <tr>
             <td style="padding: 16px 0;">
               <span style="font-size: 11px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: #5BA8FF;">Message</span><br/>
-              <p style="font-size: 15px; line-height: 1.8; color: #b0bac6; margin: 8px 0 0; white-space: pre-wrap;">${safeMessage}</p>
+              <p style="font-size: 15px; line-height: 1.8; color: #b0bac6; margin: 8px 0 0; white-space: pre-wrap;">${message}</p>
             </td>
           </tr>
         </table>
@@ -247,8 +226,8 @@ app.post("/make-server-101cd544/send-email", async (c) => {
       body: JSON.stringify({
         from: "Switch Point <noreply@email.sw-point.com>",
         to: ["support@sw-point.com"],
-        reply_to: headerEmail,
-        subject: `New Project Enquiry from ${headerName} — Switch Point`,
+        reply_to: email,
+        subject: `New Project Enquiry from ${name} — Switch Point`,
         html: htmlBody,
       }),
     });
