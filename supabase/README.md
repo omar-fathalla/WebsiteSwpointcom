@@ -1,18 +1,22 @@
 # Supabase Backend — Deploy Notes
 
-This directory contains the database migration and Edge Functions for `www.sw-point.com`:
+This directory contains the database migration, Edge Functions, and configuration for `www.sw-point.com`:
 
-- `migrations/20261209150000_create_demo_leads.sql` — creates `public.demo_leads` with Row Level Security (RLS) enabled and all privileges revoked from `anon` and `authenticated` so inserts go exclusively through the `demo-lead` Edge Function using the service role.
-- `functions/demo-lead/index.ts` — validates and rate-limits Tashil `/demo/` form submissions, stores them in `public.demo_leads`, and sends an HTML-escaped notification email to `support@sw-point.com` via Resend.
+- `config.toml` — configures `[functions.demo-lead] verify_jwt = false` without altering the existing `server` function settings.
+- `migrations/20261209150000_create_demo_leads.sql` — creates `public.demo_leads`, `public.demo_lead_alerts`, and the atomic `public.submit_demo_lead(...)` RPC (using `pg_advisory_xact_lock` for global 100/hr, per-IP 5/hr, and per-normalized-email 3/hr caps). Row Level Security (RLS) is enabled and all privileges are revoked from `public`, `anon`, and `authenticated`.
+- `functions/demo-lead/index.ts` — enforces strict `Origin` checks (rejects missing/disallowed origins; localhost only enabled when `ALLOW_LOCALHOST_CORS=true`), honeypot rejection, optional Cloudflare Turnstile verification (`TURNSTILE_ENABLED=true`), per-country Egypt/UAE phone validation, plus-addressing email normalization, atomic rate limiting via `submit_demo_lead`, and Resend email notifications to `support@sw-point.com`. A missing `RESEND_API_KEY` logs an alert and still saves the lead (`email_sent = false`) with a `200` response.
 - `functions/server/index.tsx` — existing contact form Edge Function (updated to HTML-escape user input and remove Resend key logging).
 
-## Required Environment Variables (Secrets)
+## Environment Variables (Secrets)
 
-| Variable | Provided by | Used by |
-| --- | --- | --- |
-| `RESEND_API_KEY` | Supabase Function Secret (existing) | `demo-lead`, `server` |
-| `SUPABASE_URL` | Auto-injected by Supabase Edge Runtime | `demo-lead` |
-| `SUPABASE_SERVICE_ROLE_KEY` | Auto-injected by Supabase Edge Runtime | `demo-lead` |
+| Variable | Required | Provided by | Used by |
+| --- | --- | --- | --- |
+| `SUPABASE_URL` | Yes | Auto-injected by Supabase Edge Runtime | `demo-lead` |
+| `SUPABASE_SERVICE_ROLE_KEY` | Yes | Auto-injected by Supabase Edge Runtime | `demo-lead` |
+| `RESEND_API_KEY` | Recommended | Supabase Function Secret (existing) | `demo-lead`, `server` |
+| `TURNSTILE_ENABLED` | Optional (`"true"` to enable; off by default) | Supabase Function Secret | `demo-lead` |
+| `TURNSTILE_SECRET_KEY` | Required only when `TURNSTILE_ENABLED=true` | Supabase Function Secret | `demo-lead` |
+| `ALLOW_LOCALHOST_CORS` | Optional (`"true"` for local dev only; off in production) | Supabase Function Secret | `demo-lead` |
 
 ## Deploy Commands
 
@@ -22,24 +26,25 @@ Run these from the repository root after authenticating with the Supabase CLI (`
 # 1. Link to the production project
 supabase link --project-ref jothqlhfefptrgtvjqpr
 
-# 2. Apply the demo_leads migration
+# 2. Preview the migration before applying it
+supabase db push --dry-run
+
+# 3. Apply the demo_leads migration
 supabase db push
 
-# 3. Verify RESEND_API_KEY is configured (only run if rotating/setting it)
+# 4. Verify RESEND_API_KEY is configured (only run if rotating/setting it)
 # supabase secrets set RESEND_API_KEY="re_..."
 
-# 4. Deploy the new demo-lead Edge Function
-supabase functions deploy demo-lead --no-verify-jwt
+# 5. Deploy the new demo-lead Edge Function (verify_jwt = false is set in supabase/config.toml)
+supabase functions deploy demo-lead
 
-# 5. Redeploy the updated contact function
+# 6. Redeploy the updated contact function
 supabase functions deploy server
 ```
-
-> **Note:** `--no-verify-jwt` allows public `/demo/` visitors to submit the form without a user session; the function enforces origin checks (CORS), honeypot rejection, strict field validation, and IP/email rate limiting. A `TODO` is left in `functions/demo-lead/index.ts` for adding Cloudflare Turnstile later.
 
 ## Going Live with `/demo/`
 
 Before indexing `/demo/` in search engines:
-1. Replace the placeholder blocks in the trust section of `public/demo/index.html` with approved client logos, metrics, and testimonials.
-2. Change `<meta name="robots" content="noindex, nofollow" />` and `<meta name="googlebot" content="noindex, nofollow" />` in `public/demo/index.html` to `index, follow`.
-3. Add `https://www.sw-point.com/demo/` to `public/sitemap.xml` (and the sitemap route in `supabase/functions/server/index.tsx` if used).
+1. Change `<meta name="robots" content="noindex, nofollow" />` and `<meta name="googlebot" content="noindex, nofollow" />` in `public/demo/index.html` to `index, follow`.
+2. Add `https://www.sw-point.com/demo/` to `public/sitemap.xml` (and the sitemap route in `supabase/functions/server/index.tsx` if used).
+3. Consider adding a dedicated standalone privacy policy route if desired (currently `/demo/` links to the existing `/#privacy-policy` modal on `/`).

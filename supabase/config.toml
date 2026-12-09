@@ -1,0 +1,4 @@
+project_id = "jothqlhfefptrgtvjqpr"
+
+[functions.demo-lead]
+verify_jwt = false

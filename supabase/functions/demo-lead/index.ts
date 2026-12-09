@@ -1,6 +1,6 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 
-const ALLOWED_ORIGINS = new Set([
+const PROD_ALLOWED_ORIGINS = new Set([
   "https://www.sw-point.com",
   "https://sw-point.com",
 ]);
@@ -20,20 +20,26 @@ const PREFERRED_TIME_LABELS: Record<string, string> = {
   morning: "صباحاً (9 ص – 12 ظ)",
   afternoon: "ظهراً (12 ظ – 3 ع)",
   evening: "مساءً (3 ع – 6 م)",
-  anytime: "في أي وقت خلال ساعات العمل",
+  anytime: "أي وقت",
 };
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
-const PHONE_CHARS_RE = /^[+\d\s()\-]{7,30}$/;
+const EGYPT_PHONE_RE = /^(?:\+?20|0)?1[0125]\d{8}$/;
+const UAE_PHONE_RE = /^(?:\+?971|0)?5[024568]\d{7}$/;
 
 const MAX_BODY_BYTES = 16_384;
-const RATE_LIMIT_WINDOW_MS = 60 * 60 * 1000; // 1 hour
-const MAX_PER_IP_PER_HOUR = 5;
-const MAX_PER_EMAIL_PER_HOUR = 3;
+const GLOBAL_HOURLY_CAP = 100;
+const PER_IP_HOURLY_CAP = 5;
+const PER_EMAIL_HOURLY_CAP = 3;
+const WINDOW_SECONDS = 3600;
 
 function isAllowedOrigin(origin: string | null): boolean {
   if (!origin) return false;
-  return ALLOWED_ORIGINS.has(origin) || LOCALHOST_ORIGIN_RE.test(origin);
+  if (PROD_ALLOWED_ORIGINS.has(origin)) return true;
+  if (Deno.env.get("ALLOW_LOCALHOST_CORS") === "true" && LOCALHOST_ORIGIN_RE.test(origin)) {
+    return true;
+  }
+  return false;
 }
 
 function buildCorsHeaders(origin: string | null): HeadersInit {
@@ -85,6 +91,39 @@ function normalizeOptionalString(value: unknown, maxLen: number): string | null 
   return trimmed.slice(0, maxLen);
 }
 
+/**
+ * Lowercase and strip plus-addressing from the local part (e.g. user+tag@domain -> user@domain)
+ * so rate limiting cannot be bypassed via email aliases.
+ */
+function normalizeEmailForRateLimit(email: string): string {
+  const lower = email.trim().toLowerCase();
+  const atIndex = lower.lastIndexOf("@");
+  if (atIndex <= 0) return lower;
+  const local = lower.slice(0, atIndex);
+  const domain = lower.slice(atIndex + 1);
+  const plusIndex = local.indexOf("+");
+  const cleanLocal = plusIndex >= 0 ? local.slice(0, plusIndex) : local;
+  return `${cleanLocal}@${domain}`;
+}
+
+/**
+ * Validate phone per selected country (Egypt or UAE), accepting local and international (+20 / +971) formats.
+ */
+function isValidPhoneForCountry(phone: string, country: string): boolean {
+  const compact = phone.replace(/[\s\-()]/g, "");
+  if (country === "EG") {
+    return EGYPT_PHONE_RE.test(compact);
+  }
+  if (country === "AE") {
+    return UAE_PHONE_RE.test(compact);
+  }
+  return EGYPT_PHONE_RE.test(compact) || UAE_PHONE_RE.test(compact);
+}
+
+/**
+ * Extract client IP without trusting spoofable x-forwarded-for chains.
+ * Prefers Cloudflare's cf-connecting-ip, then platform-set x-real-ip.
+ */
 function extractClientIp(req: Request): string | null {
   const cfIp = req.headers.get("cf-connecting-ip")?.trim();
   if (cfIp) return cfIp.slice(0, 100);
@@ -92,21 +131,83 @@ function extractClientIp(req: Request): string | null {
   const realIp = req.headers.get("x-real-ip")?.trim();
   if (realIp) return realIp.slice(0, 100);
 
-  const forwarded = req.headers.get("x-forwarded-for");
-  if (forwarded) {
-    const first = forwarded.split(",")[0]?.trim();
-    if (first) return first.slice(0, 100);
-  }
   return null;
+}
+
+async function verifyTurnstile(token: string, clientIp: string | null): Promise<boolean> {
+  const secret = Deno.env.get("TURNSTILE_SECRET_KEY");
+  if (!secret) {
+    console.error("TURNSTILE_ENABLED is true but TURNSTILE_SECRET_KEY is not set");
+    return false;
+  }
+
+  const formData = new URLSearchParams();
+  formData.set("secret", secret);
+  formData.set("response", token);
+  if (clientIp) {
+    formData.set("remoteip", clientIp);
+  }
+
+  try {
+    const res = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
+      method: "POST",
+      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body: formData.toString(),
+    });
+    const data = await res.json().catch(() => ({}));
+    return Boolean(res.ok && data?.success === true);
+  } catch (err) {
+    console.error("Turnstile verification request failed:", err);
+    return false;
+  }
+}
+
+async function sendResendEmail(
+  resendApiKey: string,
+  payload: {
+    subject: string;
+    html: string;
+    replyTo?: string;
+  },
+): Promise<{ ok: boolean; status: number; id: string | null }> {
+  const res = await fetch("https://api.resend.com/emails", {
+    method: "POST",
+    headers: {
+      "Authorization": `Bearer ${resendApiKey}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      from: "Switch Point <noreply@email.sw-point.com>",
+      to: ["support@sw-point.com"],
+      ...(payload.replyTo ? { reply_to: payload.replyTo } : {}),
+      subject: payload.subject,
+      html: payload.html,
+    }),
+  });
+
+  const data = await res.json().catch(() => ({}));
+  return {
+    ok: res.ok,
+    status: res.status,
+    id: typeof data?.id === "string" ? data.id : null,
+  };
 }
 
 Deno.serve(async (req: Request) => {
   const origin = req.headers.get("origin");
 
+  // Reject missing or disallowed Origin headers on both OPTIONS and POST.
+  if (!origin || !isAllowedOrigin(origin)) {
+    return new Response(JSON.stringify({ error: "Origin not allowed." }), {
+      status: 403,
+      headers: {
+        "Content-Type": "application/json; charset=utf-8",
+        "Vary": "Origin",
+      },
+    });
+  }
+
   if (req.method === "OPTIONS") {
-    if (origin && !isAllowedOrigin(origin)) {
-      return new Response(null, { status: 403, headers: { "Vary": "Origin" } });
-    }
     return new Response(null, { status: 204, headers: buildCorsHeaders(origin) });
   }
 
@@ -114,39 +215,48 @@ Deno.serve(async (req: Request) => {
     return jsonResponse({ error: "Method not allowed." }, 405, origin);
   }
 
-  if (origin && !isAllowedOrigin(origin)) {
-    return jsonResponse({ error: "Origin not allowed." }, 403, origin);
-  }
-
   const contentLength = Number(req.headers.get("content-length") ?? "0");
   if (Number.isFinite(contentLength) && contentLength > MAX_BODY_BYTES) {
-    return jsonResponse({ error: "Request payload too large." }, 413, origin);
+    return jsonResponse({ error: "حجم الطلب أكبر من المسموح." }, 413, origin);
   }
 
   let payload: Record<string, unknown>;
   try {
     const rawText = await req.text();
     if (rawText.length > MAX_BODY_BYTES) {
-      return jsonResponse({ error: "Request payload too large." }, 413, origin);
+      return jsonResponse({ error: "حجم الطلب أكبر من المسموح." }, 413, origin);
     }
     const parsed = JSON.parse(rawText);
     if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
-      return jsonResponse({ error: "Invalid JSON payload." }, 400, origin);
+      return jsonResponse({ error: "بيانات الطلب غير صالحة." }, 400, origin);
     }
     payload = parsed as Record<string, unknown>;
   } catch {
-    return jsonResponse({ error: "Invalid JSON payload." }, 400, origin);
+    return jsonResponse({ error: "بيانات الطلب غير صالحة." }, 400, origin);
   }
 
-  // Honeypot rejection: bots that fill the hidden website field are rejected.
+  // Honeypot rejection.
   const honeypot = typeof payload.website === "string" ? payload.website.trim() : "";
   if (honeypot.length > 0) {
-    return jsonResponse({ error: "Invalid submission." }, 400, origin);
+    return jsonResponse({ error: "تعذّر إرسال الطلب." }, 400, origin);
   }
 
-  // TODO: Add Cloudflare Turnstile verification here before accepting the lead
-  // (verify payload.cf_turnstile_response against https://challenges.cloudflare.com/turnstile/v0/siteverify
-  // using TURNSTILE_SECRET_KEY from Deno.env).
+  const clientIp = extractClientIp(req);
+
+  // Optional Cloudflare Turnstile verification (off by default unless TURNSTILE_ENABLED=true).
+  if (Deno.env.get("TURNSTILE_ENABLED") === "true") {
+    const turnstileToken =
+      typeof payload.cf_turnstile_response === "string"
+        ? payload.cf_turnstile_response.trim()
+        : "";
+    if (!turnstileToken) {
+      return jsonResponse({ error: "يرجى إتمام التحقق الأمني قبل الإرسال." }, 400, origin);
+    }
+    const turnstileOk = await verifyTurnstile(turnstileToken, clientIp);
+    if (!turnstileOk) {
+      return jsonResponse({ error: "فشل التحقق الأمني. يرجى المحاولة مرة أخرى." }, 403, origin);
+    }
+  }
 
   const name = typeof payload.name === "string" ? payload.name.trim() : "";
   const company = typeof payload.company === "string" ? payload.company.trim() : "";
@@ -154,41 +264,49 @@ Deno.serve(async (req: Request) => {
   const email = typeof payload.email === "string" ? payload.email.trim().toLowerCase() : "";
   const teamSize = typeof payload.team_size === "string" ? payload.team_size.trim() : "";
   const country = typeof payload.country === "string" ? payload.country.trim().toUpperCase() : "";
-  const preferredTime = typeof payload.preferred_time === "string" ? payload.preferred_time.trim() : "";
+  const rawPreferredTime =
+    typeof payload.preferred_time === "string" ? payload.preferred_time.trim() : "";
+  const preferredTime = rawPreferredTime || "anytime";
 
   const errors: Record<string, string> = {};
 
   if (name.length < 2 || name.length > 120) {
-    errors.name = "Please enter a valid full name (2–120 characters).";
+    errors.name = "يرجى إدخال الاسم الكامل (من حرفين إلى 120 حرفاً).";
   }
   if (company.length < 2 || company.length > 120) {
-    errors.company = "Please enter a valid company name (2–120 characters).";
-  }
-  const phoneDigits = phone.replace(/\D/g, "");
-  if (!PHONE_CHARS_RE.test(phone) || phoneDigits.length < 7 || phoneDigits.length > 15) {
-    errors.phone = "Please enter a valid phone or WhatsApp number.";
-  }
-  if (email.length < 5 || email.length > 254 || !EMAIL_RE.test(email)) {
-    errors.email = "Please enter a valid work email address.";
-  }
-  if (!VALID_TEAM_SIZES.has(teamSize)) {
-    errors.team_size = "Please select a valid team size range.";
+    errors.company = "يرجى إدخال اسم الشركة (من حرفين إلى 120 حرفاً).";
   }
   if (!VALID_COUNTRIES.has(country)) {
-    errors.country = "Please select Egypt or UAE.";
+    errors.country = "يرجى اختيار الدولة (مصر أو الإمارات).";
+  }
+  if (!phone || phone.length > 30 || !isValidPhoneForCountry(phone, country)) {
+    if (country === "EG") {
+      errors.phone = "يرجى إدخال رقم موبايل مصري صحيح (مثال: 01211857725 أو +201211857725).";
+    } else if (country === "AE") {
+      errors.phone = "يرجى إدخال رقم موبايل إماراتي صحيح (مثال: 0558715615 أو +971558715615).";
+    } else {
+      errors.phone = "يرجى إدخال رقم هاتف صحيح لمصر أو الإمارات.";
+    }
+  }
+  if (email.length < 5 || email.length > 254 || !EMAIL_RE.test(email)) {
+    errors.email = "يرجى إدخال بريد إلكتروني صحيح.";
+  }
+  if (!VALID_TEAM_SIZES.has(teamSize)) {
+    errors.team_size = "يرجى اختيار حجم الفريق.";
   }
   if (!VALID_PREFERRED_TIMES.has(preferredTime)) {
-    errors.preferred_time = "Please select a valid preferred contact time.";
+    errors.preferred_time = "يرجى اختيار وقت تواصل صحيح.";
   }
 
   if (Object.keys(errors).length > 0) {
     return jsonResponse(
-      { error: "Validation failed.", fields: errors },
+      { error: "يرجى مراجعة الحقول المطلوبة وتصحيح البيانات.", fields: errors },
       400,
       origin,
     );
   }
 
+  const normalizedEmail = normalizeEmailForRateLimit(email);
   const utmSource = normalizeOptionalString(payload.utm_source, 150);
   const utmMedium = normalizeOptionalString(payload.utm_medium, 150);
   const utmCampaign = normalizeOptionalString(payload.utm_campaign, 150);
@@ -196,93 +314,110 @@ Deno.serve(async (req: Request) => {
   const utmContent = normalizeOptionalString(payload.utm_content, 150);
   const referrer = normalizeOptionalString(payload.referrer, 500);
   const landingUrl = normalizeOptionalString(payload.landing_url, 500);
-  const clientIp = extractClientIp(req);
   const userAgent = normalizeOptionalString(req.headers.get("user-agent"), 500);
 
+  // Require only Supabase env vars up front; missing RESEND_API_KEY must NOT fail the request.
   const supabaseUrl = Deno.env.get("SUPABASE_URL");
   const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
   const resendApiKey = Deno.env.get("RESEND_API_KEY");
 
-  if (!supabaseUrl || !serviceRoleKey || !resendApiKey) {
-    console.error("demo-lead misconfiguration: missing required environment variables");
-    return jsonResponse({ error: "Service temporarily unavailable." }, 500, origin);
+  if (!supabaseUrl || !serviceRoleKey) {
+    console.error("demo-lead misconfiguration: missing SUPABASE_URL or SUPABASE_SERVICE_ROLE_KEY");
+    return jsonResponse({ error: "الخدمة غير متاحة مؤقتاً. يرجى المحاولة لاحقاً." }, 500, origin);
   }
 
   const supabase = createClient(supabaseUrl, serviceRoleKey, {
     auth: { persistSession: false, autoRefreshToken: false },
   });
 
-  // Time-window rate limiting by IP and email using the demo_leads table.
-  const windowStartIso = new Date(Date.now() - RATE_LIMIT_WINDOW_MS).toISOString();
+  // Atomic rate-limit check + insert via Postgres RPC with transaction advisory lock.
+  const { data: rpcRows, error: rpcError } = await supabase.rpc("submit_demo_lead", {
+    p_name: name,
+    p_company: company,
+    p_phone: phone,
+    p_email: email,
+    p_normalized_email: normalizedEmail,
+    p_team_size: teamSize,
+    p_country: country,
+    p_preferred_time: preferredTime,
+    p_utm_source: utmSource,
+    p_utm_medium: utmMedium,
+    p_utm_campaign: utmCampaign,
+    p_utm_term: utmTerm,
+    p_utm_content: utmContent,
+    p_referrer: referrer,
+    p_landing_url: landingUrl,
+    p_client_ip: clientIp,
+    p_user_agent: userAgent,
+    p_global_limit: GLOBAL_HOURLY_CAP,
+    p_ip_limit: PER_IP_HOURLY_CAP,
+    p_email_limit: PER_EMAIL_HOURLY_CAP,
+    p_window_seconds: WINDOW_SECONDS,
+  });
 
-  if (clientIp) {
-    const { count: ipCount, error: ipCountError } = await supabase
-      .from("demo_leads")
-      .select("id", { count: "exact", head: true })
-      .eq("client_ip", clientIp)
-      .gte("created_at", windowStartIso);
-
-    if (ipCountError) {
-      console.error("Rate limit IP query error:", ipCountError.message);
-      return jsonResponse({ error: "Could not process request. Please try again." }, 500, origin);
-    }
-
-    if ((ipCount ?? 0) >= MAX_PER_IP_PER_HOUR) {
-      return jsonResponse(
-        { error: "Too many demo requests from this connection. Please try again later." },
-        429,
-        origin,
-        { "Retry-After": "3600" },
-      );
-    }
+  if (rpcError || !Array.isArray(rpcRows) || rpcRows.length === 0) {
+    console.error("submit_demo_lead RPC failed:", rpcError?.message ?? "empty result");
+    return jsonResponse({ error: "تعذّر حفظ الطلب حالياً. يرجى المحاولة مرة أخرى." }, 500, origin);
   }
 
-  const { count: emailCount, error: emailCountError } = await supabase
-    .from("demo_leads")
-    .select("id", { count: "exact", head: true })
-    .eq("email", email)
-    .gte("created_at", windowStartIso);
+  const result = rpcRows[0] as {
+    status: string;
+    lead_id: string | null;
+    should_alert: boolean;
+  };
 
-  if (emailCountError) {
-    console.error("Rate limit email query error:", emailCountError.message);
-    return jsonResponse({ error: "Could not process request. Please try again." }, 500, origin);
-  }
-
-  if ((emailCount ?? 0) >= MAX_PER_EMAIL_PER_HOUR) {
+  if (result.status === "global_rate_limited") {
+    console.error("[ALERT] demo_lead_global_hourly_cap_tripped", {
+      limit: GLOBAL_HOURLY_CAP,
+      shouldAlert: result.should_alert,
+    });
+    if (result.should_alert && resendApiKey) {
+      try {
+        await sendResendEmail(resendApiKey, {
+          subject: "[Alert] Tashil /demo/ global hourly rate limit reached",
+          html: `<p>The global hourly cap (${GLOBAL_HOURLY_CAP} leads/hour) for <code>demo-lead</code> was reached. Subsequent requests in this window are being rate-limited (429). Check <code>public.demo_leads</code> for potential spam activity.</p>`,
+        });
+      } catch (alertErr) {
+        console.error("Failed to send global-cap alert email:", alertErr);
+      }
+    }
     return jsonResponse(
-      { error: "A demo request for this email was already received recently. We will contact you shortly." },
+      { error: "تم استلام عدد كبير من الطلبات حالياً. يرجى المحاولة لاحقاً أو التواصل معنا عبر واتساب." },
       429,
       origin,
       { "Retry-After": "3600" },
     );
   }
 
-  const { data: insertedLead, error: insertError } = await supabase
-    .from("demo_leads")
-    .insert({
-      name,
-      company,
-      phone,
-      email,
-      team_size: teamSize,
-      country,
-      preferred_time: preferredTime,
-      utm_source: utmSource,
-      utm_medium: utmMedium,
-      utm_campaign: utmCampaign,
-      utm_term: utmTerm,
-      utm_content: utmContent,
-      referrer,
-      landing_url: landingUrl,
-      client_ip: clientIp,
-      user_agent: userAgent,
-    })
-    .select("id, created_at")
-    .single();
+  if (result.status === "ip_rate_limited" || result.status === "email_rate_limited") {
+    return jsonResponse(
+      { error: "تم استلام عدة طلبات مؤخراً من هذا الاتصال أو البريد الإلكتروني. يرجى المحاولة لاحقاً أو التواصل عبر واتساب." },
+      429,
+      origin,
+      { "Retry-After": "3600" },
+    );
+  }
 
-  if (insertError || !insertedLead) {
-    console.error("Failed to insert demo lead:", insertError?.message ?? "unknown error");
-    return jsonResponse({ error: "Could not save your request. Please try again." }, 500, origin);
+  const leadId = result.lead_id;
+  if (!leadId) {
+    return jsonResponse({ error: "تعذّر حفظ الطلب حالياً. يرجى المحاولة مرة أخرى." }, 500, origin);
+  }
+
+  // If RESEND_API_KEY is missing, keep the saved lead (email_sent=false), log an alert, and return success.
+  if (!resendApiKey) {
+    console.error("[ALERT] demo_lead_saved_without_email", {
+      lead_id: leadId,
+      reason: "RESEND_API_KEY is not configured",
+    });
+    return jsonResponse(
+      {
+        success: true,
+        lead_id: leadId,
+        email_queued: false,
+      },
+      200,
+      origin,
+    );
   }
 
   const safeName = escapeHtml(name);
@@ -292,7 +427,7 @@ Deno.serve(async (req: Request) => {
   const safeTeamSize = escapeHtml(teamSize);
   const safeCountry = escapeHtml(COUNTRY_LABELS[country] ?? country);
   const safePreferredTime = escapeHtml(PREFERRED_TIME_LABELS[preferredTime] ?? preferredTime);
-  const safeLeadId = escapeHtml(insertedLead.id);
+  const safeLeadId = escapeHtml(leadId);
 
   const trackingRows = [
     ["UTM Source", utmSource],
@@ -317,7 +452,7 @@ Deno.serve(async (req: Request) => {
     <div dir="rtl" style="font-family: 'Cairo', Arial, sans-serif; max-width: 620px; margin: 0 auto; background: #FEF7FF; color: #1D1B20; padding: 28px; border-radius: 16px; border: 1px solid #EADDFF;">
       <div style="background: #6750A4; color: #FFFFFF; padding: 22px 24px; border-radius: 12px; margin-bottom: 22px;">
         <div style="font-size: 12px; opacity: 0.9; margin-bottom: 4px;">Tashil — Switch Point</div>
-        <h1 style="margin: 0; font-size: 20px; font-weight: 700;">طلب عرض تجريبي جديد لتطبيق تسهيل</h1>
+        <h1 style="margin: 0; font-size: 20px; font-weight: 700;">طلب ديمو جديد لتطبيق تسهيل</h1>
       </div>
 
       <table style="width: 100%; border-collapse: collapse; background: #FFFFFF; border-radius: 12px; overflow: hidden; border: 1px solid #E6E0E9;">
@@ -369,29 +504,30 @@ Deno.serve(async (req: Request) => {
   `;
 
   try {
-    const resendRes = await fetch("https://api.resend.com/emails", {
-      method: "POST",
-      headers: {
-        "Authorization": `Bearer ${resendApiKey}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        from: "Switch Point <noreply@email.sw-point.com>",
-        to: ["support@sw-point.com"],
-        reply_to: sanitizeHeaderValue(email),
-        subject: `طلب عرض تجريبي لتسهيل — ${sanitizeHeaderValue(company)} (${sanitizeHeaderValue(name)})`,
-        html: htmlBody,
-      }),
+    const emailRes = await sendResendEmail(resendApiKey, {
+      replyTo: sanitizeHeaderValue(email),
+      subject: `طلب ديمو لتسهيل — ${sanitizeHeaderValue(company)} (${sanitizeHeaderValue(name)})`,
+      html: htmlBody,
     });
 
-    const resendData = await resendRes.json().catch(() => ({}));
-
-    if (!resendRes.ok) {
-      console.error(`Resend API error (${resendRes.status}) for lead ${insertedLead.id}`);
+    if (!emailRes.ok) {
+      console.error("[ALERT] demo_lead_saved_without_email", {
+        lead_id: leadId,
+        reason: `Resend API error (${emailRes.status})`,
+      });
+      // Attempt a minimal fallback alert so the team knows a lead is waiting in demo_leads.
+      try {
+        await sendResendEmail(resendApiKey, {
+          subject: `[Alert] Tashil demo lead saved without notification (${safeLeadId})`,
+          html: `<p>Lead <code>${safeLeadId}</code> was saved in <code>public.demo_leads</code>, but the formatted notification email failed with HTTP ${emailRes.status}.</p>`,
+        });
+      } catch (_) {
+        // Already logged above
+      }
       return jsonResponse(
         {
           success: true,
-          lead_id: insertedLead.id,
+          lead_id: leadId,
           email_queued: false,
         },
         200,
@@ -399,27 +535,29 @@ Deno.serve(async (req: Request) => {
       );
     }
 
-    const emailId = typeof resendData?.id === "string" ? resendData.id : null;
     await supabase
       .from("demo_leads")
-      .update({ email_sent: true, resend_email_id: emailId })
-      .eq("id", insertedLead.id);
+      .update({ email_sent: true, resend_email_id: emailRes.id })
+      .eq("id", leadId);
 
     return jsonResponse(
       {
         success: true,
-        lead_id: insertedLead.id,
+        lead_id: leadId,
         email_queued: true,
       },
       200,
       origin,
     );
   } catch (err) {
-    console.error("Unexpected error sending demo-lead email:", err);
+    console.error("[ALERT] demo_lead_saved_without_email", {
+      lead_id: leadId,
+      reason: String(err),
+    });
     return jsonResponse(
       {
         success: true,
-        lead_id: insertedLead.id,
+        lead_id: leadId,
         email_queued: false,
       },
       200,
