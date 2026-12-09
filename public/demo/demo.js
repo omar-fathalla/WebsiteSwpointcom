@@ -14,7 +14,8 @@
   var VALID_COUNTRIES = ["EG", "AE"];
   var VALID_TIMES = ["morning", "afternoon", "evening", "anytime"];
   var EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
-  var PHONE_CHARS_RE = /^[+\d\s()\-]{7,30}$/;
+  var EGYPT_PHONE_RE = /^(?:\+?20|0)?1[0125]\d{8}$/;
+  var UAE_PHONE_RE = /^(?:\+?971|0)?5[024568]\d{7}$/;
 
   /**
    * Capture UTM params, referrer, and landing URL from the query string
@@ -83,6 +84,20 @@
     }
   }
 
+  // Track WhatsApp & Call link clicks
+  document.addEventListener("click", function (e) {
+    var target = e.target && e.target.closest ? e.target.closest("[data-track-click]") : null;
+    if (!target) return;
+    var kind = target.getAttribute("data-track-click");
+    var country = target.getAttribute("data-country") || "";
+    var href = target.getAttribute("href") || "";
+    if (kind === "whatsapp") {
+      trackDemoEvent("whatsapp_click", { country: country, link_url: href });
+    } else if (kind === "call") {
+      trackDemoEvent("call_click", { country: country, link_url: href });
+    }
+  });
+
   var attribution = captureAttribution();
 
   var form = document.getElementById("tashil-demo-form");
@@ -98,10 +113,10 @@
   var fields = {
     name: document.getElementById("demo-name"),
     company: document.getElementById("demo-company"),
+    country: document.getElementById("demo-country"),
     phone: document.getElementById("demo-phone"),
     email: document.getElementById("demo-email"),
     team_size: document.getElementById("demo-team-size"),
-    country: document.getElementById("demo-country"),
     preferred_time: document.getElementById("demo-preferred-time"),
     website: document.getElementById("demo-website"),
   };
@@ -132,6 +147,17 @@
     }
   }
 
+  function isValidPhoneForCountry(phone, country) {
+    var compact = phone.replace(/[\s\-()]/g, "");
+    if (country === "EG") {
+      return EGYPT_PHONE_RE.test(compact);
+    }
+    if (country === "AE") {
+      return UAE_PHONE_RE.test(compact);
+    }
+    return EGYPT_PHONE_RE.test(compact) || UAE_PHONE_RE.test(compact);
+  }
+
   function validateField(fieldName) {
     var input = fields[fieldName];
     if (!input) return "";
@@ -151,11 +177,24 @@
       return "";
     }
 
+    if (fieldName === "country") {
+      if (VALID_COUNTRIES.indexOf(val) === -1) {
+        return "يرجى اختيار الدولة (مصر أو الإمارات).";
+      }
+      return "";
+    }
+
     if (fieldName === "phone") {
       if (!val) return "يرجى إدخال رقم الهاتف أو واتساب.";
-      var digits = val.replace(/\D/g, "");
-      if (!PHONE_CHARS_RE.test(val) || digits.length < 7 || digits.length > 15) {
-        return "يرجى إدخال رقم هاتف صحيح (مثال: \u2066+201211857725\u2069 أو \u2066+971558715615\u2069).";
+      var selectedCountry = fields.country ? (fields.country.value || "").trim() : "";
+      if (val.length > 30 || !isValidPhoneForCountry(val, selectedCountry)) {
+        if (selectedCountry === "EG") {
+          return "يرجى إدخال رقم موبايل مصري صحيح (مثال: \u206601211857725\u2069 أو \u2066+201211857725\u2069).";
+        }
+        if (selectedCountry === "AE") {
+          return "يرجى إدخال رقم موبايل إماراتي صحيح (مثال: \u20660558715615\u2069 أو \u2066+971558715615\u2069).";
+        }
+        return "يرجى إدخال رقم هاتف مصري أو إماراتي صحيح.";
       }
       return "";
     }
@@ -175,16 +214,9 @@
       return "";
     }
 
-    if (fieldName === "country") {
-      if (VALID_COUNTRIES.indexOf(val) === -1) {
-        return "يرجى اختيار الدولة (مصر أو الإمارات).";
-      }
-      return "";
-    }
-
     if (fieldName === "preferred_time") {
-      if (VALID_TIMES.indexOf(val) === -1) {
-        return "يرجى اختيار الوقت المفضل للتواصل.";
+      if (val && VALID_TIMES.indexOf(val) === -1) {
+        return "يرجى اختيار وقت تواصل صحيح.";
       }
       return "";
     }
@@ -196,10 +228,10 @@
     var order = [
       "name",
       "company",
+      "country",
       "phone",
       "email",
       "team_size",
-      "country",
       "preferred_time",
     ];
     var firstInvalid = null;
@@ -232,13 +264,27 @@
     if (!submitBtn) return;
     submitBtn.disabled = isLoading;
     if (btnLabel) {
-      btnLabel.textContent = isLoading
-        ? "جارٍ إرسال طلبك..."
-        : "تأكيد طلب العرض التجريبي";
+      btnLabel.textContent = isLoading ? "جارٍ إرسال طلبك..." : "احجز ديمو";
     }
     if (btnSpinner) {
       btnSpinner.hidden = !isLoading;
     }
+  }
+
+  // Update phone placeholder & re-validate phone when country changes
+  if (fields.country) {
+    fields.country.addEventListener("change", function () {
+      if (fields.phone) {
+        if (fields.country.value === "AE") {
+          fields.phone.placeholder = "0558715615 / +971...";
+        } else {
+          fields.phone.placeholder = "01211857725 / +20...";
+        }
+        if (fields.phone.getAttribute("aria-invalid") === "true") {
+          setFieldError("phone", validateField("phone"));
+        }
+      }
+    });
   }
 
   // Clear field errors on input/change after they appear
@@ -268,11 +314,11 @@
     var payload = {
       name: fields.name.value.trim(),
       company: fields.company.value.trim(),
+      country: fields.country.value.trim(),
       phone: fields.phone.value.trim(),
       email: fields.email.value.trim().toLowerCase(),
       team_size: fields.team_size.value.trim(),
-      country: fields.country.value.trim(),
-      preferred_time: fields.preferred_time.value.trim(),
+      preferred_time: (fields.preferred_time.value || "anytime").trim(),
       website: fields.website ? fields.website.value : "",
       utm_source: attribution.utm_source || "",
       utm_medium: attribution.utm_medium || "",
@@ -309,16 +355,32 @@
       if (!res.ok) {
         if (res.status === 429) {
           showErrorBanner(
-            "تم استلام عدة طلبات مؤخراً من هذا الاتصال أو البريد الإلكتروني. يرجى المحاولة لاحقاً أو التواصل معنا مباشرة عبر واتساب."
+            (data && typeof data.error === "string" && data.error) ||
+              "تم استلام عدة طلبات مؤخراً. يرجى المحاولة لاحقاً أو التواصل معنا عبر واتساب."
           );
         } else if (data && data.fields && typeof data.fields === "object") {
+          var firstServerInvalid = null;
           Object.keys(data.fields).forEach(function (key) {
-            setFieldError(key, "يرجى التحقق من صحة هذا الحقل.");
+            var serverMsg =
+              typeof data.fields[key] === "string"
+                ? data.fields[key]
+                : "يرجى التحقق من صحة هذا الحقل.";
+            setFieldError(key, serverMsg);
+            if (!firstServerInvalid && fields[key]) {
+              firstServerInvalid = fields[key];
+            }
           });
-          showErrorBanner("يرجى مراجعة البيانات المدخلة والمحاولة مرة أخرى.");
+          showErrorBanner(
+            (typeof data.error === "string" && data.error) ||
+              "يرجى مراجعة البيانات المدخلة والمحاولة مرة أخرى."
+          );
+          if (firstServerInvalid) {
+            firstServerInvalid.focus();
+          }
         } else {
           showErrorBanner(
-            "تعذّر إرسال الطلب حالياً. يرجى المحاولة مرة أخرى أو التواصل معنا عبر واتساب مصر أو الإمارات."
+            (data && typeof data.error === "string" && data.error) ||
+              "تعذّر إرسال الطلب حالياً. يرجى المحاولة مرة أخرى أو التواصل معنا عبر واتساب."
           );
         }
         trackDemoEvent("demo_form_submit_error", { status: res.status });
@@ -330,7 +392,7 @@
         successBox.hidden = false;
         successBox.scrollIntoView({ behavior: "smooth", block: "center" });
       }
-      trackDemoEvent("demo_form_submit_success", {
+      trackDemoEvent("generate_lead", {
         country: payload.country,
         team_size: payload.team_size,
       });
@@ -347,6 +409,7 @@
   if (resetBtn) {
     resetBtn.addEventListener("click", function () {
       form.reset();
+      if (fields.preferred_time) fields.preferred_time.value = "anytime";
       showErrorBanner("");
       Object.keys(fields).forEach(function (fieldName) {
         if (fieldName !== "website") setFieldError(fieldName, "");
