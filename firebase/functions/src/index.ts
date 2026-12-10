@@ -3,6 +3,7 @@ import { getFirestore } from "firebase-admin/firestore";
 import { logger } from "firebase-functions/v2";
 import { onRequest } from "firebase-functions/v2/https";
 import { defineBoolean, defineSecret, defineString } from "firebase-functions/params";
+import { createContactFormFunction } from "./contactForm";
 import {
   SUPPORT_RECIPIENT,
   buildDemoLeadEmail,
@@ -222,3 +223,11 @@ export const demoLead = onRequest(
     }
   },
 );
+
+export const contactForm = createContactFormFunction({
+  db,
+  gmailSmtpUser: GMAIL_SMTP_USER,
+  gmailSmtpPass: GMAIL_SMTP_PASS,
+  allowLocalhostCors: ALLOW_LOCALHOST_CORS,
+  emailFrom: EMAIL_FROM,
+});
