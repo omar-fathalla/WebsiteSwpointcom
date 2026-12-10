@@ -12,8 +12,9 @@ import { PaymentResult } from "./components/cart/PaymentResult";
 import { Contact } from "./components/Contact";
 import { useEffect, useState, useCallback, lazy, Suspense } from "react";
 
-// Code-split: /works and the legal dialog are not needed for first paint of the homepage.
+// Code-split: /works, /demo and the legal dialog are not needed for first paint of the homepage.
 const WorksPage = lazy(() => import("./pages/WorksPage").then((m) => ({ default: m.WorksPage })));
+const DemoPage = lazy(() => import("./pages/DemoPage").then((m) => ({ default: m.DemoPage })));
 const LegalModal = lazy(() => import("./components/legal/LegalModal").then((m) => ({ default: m.LegalModal })));
  
 // ─── SEO Constants ───────────────────────────────────────────────────────────
@@ -356,8 +357,10 @@ export default function App() {
     }
     setMeta("keywords", SITE_CONFIG.keywords);
     setMeta("author", SITE_CONFIG.author);
-    setMeta("robots", "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1");
-    setMeta("googlebot", "index, follow");
+    if (window.location.pathname.replace(/\/$/, "") !== "/demo") {
+      setMeta("robots", "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1");
+      setMeta("googlebot", "index, follow");
+    }
  
     // Canonical
     if (window.location.pathname === "/") setLink("canonical", `${SITE_CONFIG.url}/`);
@@ -395,13 +398,24 @@ export default function App() {
 
   // Per-route title + scroll to /#section after cross-page navigation
   useEffect(() => {
-    if (location.pathname.replace(/\/$/, "") === "/works") {
+    const cleanPath = location.pathname.replace(/\/$/, "");
+    if (cleanPath === "/works") {
       document.title = "Studio Works & Services — Switch Point";
       setMeta("description", "Switch Point studio works and services: mobile, web, backend and UI/UX capabilities, our engineering process, and client platforms: LUX-Line, Emirates Delivery Hub, UK Transport & Removals, Chapeau ERP — Flutter, Angular, React and Firebase case studies.");
+      setMeta("robots", "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1");
+      setMeta("googlebot", "index, follow");
       setLink("canonical", `${SITE_CONFIG.url}/works`);
+    } else if (cleanPath === "/demo") {
+      document.title = "Book a Tashil Demo | Switch Point";
+      setMeta("description", "Book a demo of Tashil for field team attendance and operations: QR or branch-radius check-in, Fake GPS blocking, live supervisor tracking, offline photo reports, leave & permission requests, and payroll management.");
+      setMeta("robots", "noindex, nofollow");
+      setMeta("googlebot", "noindex, nofollow");
+      setLink("canonical", `${SITE_CONFIG.url}/demo/`);
     } else {
       document.title = SITE_CONFIG.title;
       setMeta("description", SITE_CONFIG.description);
+      setMeta("robots", "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1");
+      setMeta("googlebot", "index, follow");
       setLink("canonical", `${SITE_CONFIG.url}/`);
     }
     if (location.hash) {
@@ -475,6 +489,7 @@ export default function App() {
       <main id="main" tabIndex={-1} role="main" className="outline-none overflow-x-clip" itemScope itemType="https://schema.org/WebPage">
         <Routes>
           <Route path="/works" element={<Suspense fallback={<div className="min-h-screen" aria-busy="true" />}><WorksPage /></Suspense>} />
+          <Route path="/demo/*" element={<Suspense fallback={<div className="min-h-screen" aria-busy="true" />}><DemoPage onOpenLegal={handleOpenLegal} /></Suspense>} />
           <Route
             path="*"
             element={
