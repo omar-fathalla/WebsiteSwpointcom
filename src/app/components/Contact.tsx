@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { motion, useReducedMotion } from "motion/react";
 import { Send, Mail, ArrowRight, Globe, Loader2, AlertCircle, MapPin, Clock, ShieldCheck, FileText, RefreshCw, Truck, Info, Building, Lock, Check } from "lucide-react";
-import { projectId, publicAnonKey } from "../../../utils/supabase/info";
+import { CONTACT_FORM_URL } from "../services/contactEndpoint";
 import { useSnackbar } from "../md3/Snackbar";
 import { enter } from "../md3/motion";
 import { Logo, SectionHeader } from "../md3/Logo";
@@ -93,19 +93,15 @@ export function Contact({ onOpenLegal }: Readonly<ContactProps>) {
     setError(null);
 
     try {
-      const res = await fetch(
-        `https://${projectId}.supabase.co/functions/v1/make-server-101cd544/send-email`,
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            "Authorization": `Bearer ${publicAnonKey}`,
-          },
-          body: JSON.stringify(form),
-        }
-      );
+      const res = await fetch(CONTACT_FORM_URL, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(form),
+      });
 
-      const data = await res.json();
+      const data = await res.json().catch(() => ({}));
 
       if (!res.ok) {
         console.error("Send email error:", data);
