@@ -1,7 +1,7 @@
 import { Navigation } from "./components/Navigation";
 import { Hero } from "./components/Hero";
 import { WorksTeaser } from "./components/WorksTeaser";
-import { Routes, Route, useLocation } from "react-router";
+import { Routes, Route, useLocation, useNavigate } from "react-router";
 import { CompanyProducts } from "./components/CompanyProducts";
 import { SubscriptionServices } from "./components/SubscriptionServices";
 import { CartProvider } from "./context/CartContext";
@@ -12,9 +12,10 @@ import { PaymentResult } from "./components/cart/PaymentResult";
 import { Contact } from "./components/Contact";
 import { useEffect, useState, useCallback, lazy, Suspense } from "react";
 
-// Code-split: /works, /demo and the legal dialog are not needed for first paint of the homepage.
+// Code-split: /works, /demo, /privacy and the legal dialog are not needed for first paint of the homepage.
 const WorksPage = lazy(() => import("./pages/WorksPage").then((m) => ({ default: m.WorksPage })));
 const DemoPage = lazy(() => import("./pages/DemoPage").then((m) => ({ default: m.DemoPage })));
+const PrivacyPage = lazy(() => import("./pages/PrivacyPage").then((m) => ({ default: m.PrivacyPage })));
 const LegalModal = lazy(() => import("./components/legal/LegalModal").then((m) => ({ default: m.LegalModal })));
  
 // ─── SEO Constants ───────────────────────────────────────────────────────────
@@ -395,6 +396,7 @@ export default function App() {
     setJsonLd("ld-breadcrumb", breadcrumbSchema);
   }, []);
   const location = useLocation();
+  const navigate = useNavigate();
 
   // Per-route title + scroll to /#section after cross-page navigation
   useEffect(() => {
@@ -411,12 +413,32 @@ export default function App() {
       setMeta("robots", "noindex, nofollow");
       setMeta("googlebot", "noindex, nofollow");
       setLink("canonical", `${SITE_CONFIG.url}/demo/`);
+    } else if (cleanPath === "/privacy") {
+      const privacyTitle = "Privacy Policy: Tashil Employee — Switch Point";
+      const privacyDescription = "Official bilingual (English & Arabic) Privacy Policy for the Tashil Employee mobile app and web dashboard operated by Switch Point. Effective December 11, 2026.";
+      document.title = privacyTitle;
+      setMeta("description", privacyDescription);
+      setMeta("robots", "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1");
+      setMeta("googlebot", "index, follow");
+      setLink("canonical", `${SITE_CONFIG.url}/privacy`);
+      setMeta("og:url", `${SITE_CONFIG.url}/privacy`, true);
+      setMeta("og:title", privacyTitle, true);
+      setMeta("og:description", privacyDescription, true);
+      setMeta("twitter:url", `${SITE_CONFIG.url}/privacy`);
+      setMeta("twitter:title", privacyTitle);
+      setMeta("twitter:description", privacyDescription);
     } else {
       document.title = SITE_CONFIG.title;
       setMeta("description", SITE_CONFIG.description);
       setMeta("robots", "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1");
       setMeta("googlebot", "index, follow");
       setLink("canonical", `${SITE_CONFIG.url}/`);
+      setMeta("og:url", `${SITE_CONFIG.url}/`, true);
+      setMeta("og:title", SITE_CONFIG.title, true);
+      setMeta("og:description", SITE_CONFIG.description, true);
+      setMeta("twitter:url", `${SITE_CONFIG.url}/`);
+      setMeta("twitter:title", SITE_CONFIG.title);
+      setMeta("twitter:description", SITE_CONFIG.description);
     }
     if (location.hash) {
       const t = setTimeout(() => document.querySelector(location.hash)?.scrollIntoView({ behavior: "smooth" }), 150);
@@ -439,8 +461,8 @@ export default function App() {
     const handleHash = () => {
       const hash = window.location.hash.toLowerCase().replace("#", "");
       if (hash === "privacy-policy" || hash === "privacy") {
-        setActiveLegalTab("privacy");
-        setLegalModalOpen(true);
+        setLegalModalOpen(false);
+        navigate("/privacy", { replace: true });
       } else if (hash === "refund-policy" || hash === "refund") {
         setActiveLegalTab("refund");
         setLegalModalOpen(true);
@@ -462,7 +484,7 @@ export default function App() {
     handleHash();
     window.addEventListener("hashchange", handleHash);
     return () => window.removeEventListener("hashchange", handleHash);
-  }, []);
+  }, [navigate]);
 
   useEffect(() => {
     setupSEO();
@@ -489,7 +511,8 @@ export default function App() {
       <main id="main" tabIndex={-1} role="main" className="outline-none overflow-x-clip" itemScope itemType="https://schema.org/WebPage">
         <Routes>
           <Route path="/works" element={<Suspense fallback={<div className="min-h-screen" aria-busy="true" />}><WorksPage /></Suspense>} />
-          <Route path="/demo/*" element={<Suspense fallback={<div className="min-h-screen" aria-busy="true" />}><DemoPage onOpenLegal={handleOpenLegal} /></Suspense>} />
+          <Route path="/demo/*" element={<Suspense fallback={<div className="min-h-screen" aria-busy="true" />}><DemoPage /></Suspense>} />
+          <Route path="/privacy/*" element={<Suspense fallback={<div className="min-h-screen" aria-busy="true" />}><PrivacyPage /></Suspense>} />
           <Route
             path="*"
             element={

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Link } from "react-router";
 import { motion, useReducedMotion } from "motion/react";
 import { Send, Mail, ArrowRight, Globe, Loader2, AlertCircle, MapPin, Clock, ShieldCheck, FileText, RefreshCw, Truck, Info, Building, Lock, Check } from "lucide-react";
 import { CONTACT_FORM_URL } from "../services/contactEndpoint";
@@ -143,7 +144,7 @@ export function Contact({ onOpenLegal }: Readonly<ContactProps>) {
     { label: "Website", href: "https://www.sw-point.com", icon: <Globe /> },
   ];
   const LEGAL = [
-    { tab: "privacy", hash: "privacy-policy", label: "Privacy Policy (Tashil)", icon: <ShieldCheck /> },
+    { tab: "privacy", hash: "privacy-policy", to: "/privacy", label: "Privacy Policy (Tashil Employee)", icon: <ShieldCheck /> },
     { tab: "delivery", hash: "delivery-policy", label: "Delivery & Fulfillment", icon: <Truck /> },
     { tab: "refund", hash: "refund-policy", label: "Refund & Cancellation", icon: <RefreshCw /> },
     { tab: "terms", hash: "terms-of-service", label: "Terms of Service", icon: <FileText /> },
@@ -240,8 +241,8 @@ export function Contact({ onOpenLegal }: Readonly<ContactProps>) {
         <div className="md-container">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 pb-10">
             <div className="lg:col-span-4 flex flex-col gap-4">
-              <a href="https://sw-point.com" className="self-start"><Logo sub="Digital Product Studio & Enterprise SaaS" /></a>
-              <p className="text-body-medium text-on-surface-variant">Engineering high-concurrency cross-platform applications, biometric field attendance systems (Tashil), and modern digital experiences across Egypt and the UAE.</p>
+              <a href="https://www.sw-point.com" className="self-start"><Logo sub="Digital Product Studio & Enterprise SaaS" /></a>
+              <p className="text-body-medium text-on-surface-variant">Engineering high-concurrency cross-platform applications, field workforce &amp; attendance systems (Tashil), and modern digital experiences across Egypt and the UAE.</p>
               <div className="text-body-small text-on-surface-variant flex flex-col gap-1">
                 <span><strong className="text-on-surface">Egypt Office:</strong> Commercial Market, Smouha, Alexandria, Egypt</span>
                 <span><strong className="text-on-surface">UAE Office:</strong> Dubai, United Arab Emirates</span>
@@ -266,15 +267,19 @@ export function Contact({ onOpenLegal }: Readonly<ContactProps>) {
               <h3 className="flex items-center gap-2 text-title-small text-on-surface"><ShieldCheck size={18} className="text-primary" /> Legal & Compliance Policies</h3>
               <p className="text-body-small text-on-surface-variant">Fully transparent commercial and operational terms for merchant account and payment approval:</p>
               <div className="flex flex-wrap gap-2">
-                {LEGAL.map((l) => (
-                  <button key={l.tab} onClick={() => handleLegalNavigation(l.tab, l.hash)} className="md-chip">{l.icon}{l.label}</button>
-                ))}
+                {LEGAL.map((l) =>
+                  l.to ? (
+                    <Link key={l.tab} to={l.to} className="md-chip state">{l.icon}{l.label}</Link>
+                  ) : (
+                    <button key={l.tab} onClick={() => handleLegalNavigation(l.tab, l.hash)} className="md-chip">{l.icon}{l.label}</button>
+                  )
+                )}
               </div>
             </div>
           </div>
           <hr className="md-divider" />
           <div className="pt-6 flex flex-col md:flex-row items-center justify-between gap-3 text-body-small text-on-surface-variant">
-            <p className="text-center md:text-left">&copy; 2026 Switch Point. All rights reserved. Commercial registration in Alexandria, Egypt & Dubai, UAE.</p>
+            <p className="text-center md:text-left">&copy; 2026 Switch Point. All rights reserved. Offices in Alexandria, Egypt &amp; Dubai, UAE.</p>
             <div className="flex items-center gap-4">
               <span className="flex items-center gap-1.5"><Lock size={14} /> 256-Bit SSL Encrypted</span>
               <a href="mailto:support@sw-point.com" className="text-primary hover:underline py-3">support@sw-point.com</a>

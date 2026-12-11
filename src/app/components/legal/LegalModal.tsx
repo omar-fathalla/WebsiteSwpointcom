@@ -3,6 +3,7 @@ import { Dialog } from "../../md3/Dialog";
 import { onRovingKeyDown } from "../../md3/a11y";
 import { X, ShieldCheck, FileText, RefreshCw, Truck, Info, MapPin, Printer } from "lucide-react";
 import { LEGAL_POLICIES, LegalPolicy } from "./legalPolicies";
+import { PrivacyPolicyContent, type PolicyLang } from "./PrivacyPolicyContent";
 
 interface LegalModalProps {
   isOpen: boolean;
@@ -12,6 +13,7 @@ interface LegalModalProps {
 
 export function LegalModal({ isOpen, initialTab = "privacy", onClose }: LegalModalProps) {
   const [activeTabKey, setActiveTabKey] = useState<string>(initialTab);
+  const [privacyLang, setPrivacyLang] = useState<PolicyLang>("en");
 
   useEffect(() => {
     if (initialTab && LEGAL_POLICIES[initialTab]) {
@@ -76,34 +78,47 @@ export function LegalModal({ isOpen, initialTab = "privacy", onClose }: LegalMod
       </div>
 
       <div role="tabpanel" tabIndex={0} aria-label={currentPolicy.title} className="flex-1 overflow-y-auto px-6 py-6 md:px-8 space-y-6">
-        <div className="space-y-2">
-          <span className="md-chip selected" style={{ background: "var(--md-sys-color-tertiary-container)", color: "var(--md-sys-color-on-tertiary-container)", borderColor: "transparent" }}>{currentPolicy.badge}</span>
-          <h3 className="text-headline-small md:text-headline-medium text-on-surface">{currentPolicy.title}</h3>
-          <div className="text-body-small text-on-surface-variant">Last Updated: {currentPolicy.lastUpdated} · Switch Point Studio</div>
-          <p className="md-card md-card-filled p-4 text-body-medium text-on-surface-variant">{currentPolicy.summary}</p>
-        </div>
-        <div className="space-y-6">
-          {currentPolicy.sections.map((section, idx) => (
-            <div key={idx} className="space-y-2">
-              <h4 className="text-title-medium text-on-surface">{section.heading}</h4>
-              <div className="space-y-2 text-body-medium text-on-surface-variant">
-                {section.content.map((p, pIdx) => <p key={pIdx}>{p}</p>)}
+        {activeTabKey === "privacy" ? (
+          <PrivacyPolicyContent
+            lang={privacyLang}
+            onLangChange={setPrivacyLang}
+            showControls
+            showStandaloneLink
+            onNavigateStandalone={onClose}
+            headingLevel="modal"
+          />
+        ) : (
+          <>
+            <div className="space-y-2">
+              <span className="md-chip selected" style={{ background: "var(--md-sys-color-tertiary-container)", color: "var(--md-sys-color-on-tertiary-container)", borderColor: "transparent" }}>{currentPolicy.badge}</span>
+              <h3 className="text-headline-small md:text-headline-medium text-on-surface">{currentPolicy.title}</h3>
+              <div className="text-body-small text-on-surface-variant">Last Updated: {currentPolicy.lastUpdated} · Switch Point Studio</div>
+              <p className="md-card md-card-filled p-4 text-body-medium text-on-surface-variant">{currentPolicy.summary}</p>
+            </div>
+            <div className="space-y-6">
+              {currentPolicy.sections.map((section, idx) => (
+                <div key={idx} className="space-y-2">
+                  <h4 className="text-title-medium text-on-surface">{section.heading}</h4>
+                  <div className="space-y-2 text-body-medium text-on-surface-variant">
+                    {section.content.map((p, pIdx) => <p key={pIdx}>{p}</p>)}
+                  </div>
+                </div>
+              ))}
+            </div>
+            <div className="pt-2 grid grid-cols-1 md:grid-cols-2 gap-3">
+              <div className="md-card md-card-outlined p-4 space-y-1">
+                <span className="text-title-small text-on-surface flex items-center gap-2"><MapPin size={18} className="text-primary" /> Egypt Office (Physical Address)</span>
+                <p className="text-body-medium text-on-surface-variant">Commercial Market, Smouha, Alexandria, Egypt</p>
+                <p className="text-body-small text-on-surface-variant">Tel: +20 121 185 7725</p>
+              </div>
+              <div className="md-card md-card-outlined p-4 space-y-1">
+                <span className="text-title-small text-on-surface flex items-center gap-2"><MapPin size={18} className="text-primary" /> UAE Office (Corporate Representative)</span>
+                <p className="text-body-medium text-on-surface-variant">Dubai, United Arab Emirates</p>
+                <p className="text-body-small text-on-surface-variant">WhatsApp: +971 55 871 5615</p>
               </div>
             </div>
-          ))}
-        </div>
-        <div className="pt-2 grid grid-cols-1 md:grid-cols-2 gap-3">
-          <div className="md-card md-card-outlined p-4 space-y-1">
-            <span className="text-title-small text-on-surface flex items-center gap-2"><MapPin size={18} className="text-primary" /> Egypt Office (Physical Address)</span>
-            <p className="text-body-medium text-on-surface-variant">Commercial Market, Smouha, Alexandria, Egypt</p>
-            <p className="text-body-small text-on-surface-variant">Tel: +20 121 185 7725</p>
-          </div>
-          <div className="md-card md-card-outlined p-4 space-y-1">
-            <span className="text-title-small text-on-surface flex items-center gap-2"><MapPin size={18} className="text-primary" /> UAE Office (Corporate Representative)</span>
-            <p className="text-body-medium text-on-surface-variant">Dubai, United Arab Emirates</p>
-            <p className="text-body-small text-on-surface-variant">WhatsApp: +971 55 871 5615</p>
-          </div>
-        </div>
+          </>
+        )}
       </div>
 
       <div className="px-6 py-4 flex flex-wrap items-center justify-between gap-2 text-body-small text-on-surface-variant shrink-0">
