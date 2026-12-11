@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from "react";
+import { Link } from "react-router";
 import { DEMO_LEAD_URL } from "../../services/demoEndpoint";
 import {
   QrCode,
@@ -18,10 +19,6 @@ import {
   ChevronDown,
   Smartphone,
 } from "lucide-react";
-
-interface TashilDemoSectionProps {
-  readonly onOpenLegal?: (tab: string) => void;
-}
 
 interface AttributionData {
   utm_source: string;
@@ -291,7 +288,7 @@ const INITIAL_FORM: FormState = {
   website: "",
 };
 
-export function TashilDemoSection({ onOpenLegal }: Readonly<TashilDemoSectionProps>) {
+export function TashilDemoSection() {
   const [attribution, setAttribution] = useState<AttributionData>({
     utm_source: "",
     utm_medium: "",
@@ -1292,22 +1289,12 @@ export function TashilDemoSection({ onOpenLegal }: Readonly<TashilDemoSectionPro
 
                     <p className="text-[13px] text-on-surface-variant text-center m-0">
                       We use your details only to follow up on your demo request —{" "}
-                      {onOpenLegal ? (
-                        <button
-                          type="button"
-                          onClick={() => onOpenLegal("privacy")}
-                          className="font-bold underline underline-offset-4 text-primary bg-transparent border-0 p-0 cursor-pointer"
-                        >
-                          Privacy Policy
-                        </button>
-                      ) : (
-                        <a
-                          href="/#privacy-policy"
-                          className="font-bold underline underline-offset-4 text-primary"
-                        >
-                          Privacy Policy
-                        </a>
-                      )}
+                      <Link
+                        to="/privacy"
+                        className="font-bold underline underline-offset-4 text-primary"
+                      >
+                        Privacy Policy
+                      </Link>
                       .
                     </p>
                   </form>

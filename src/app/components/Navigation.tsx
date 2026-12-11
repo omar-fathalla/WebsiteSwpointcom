@@ -33,6 +33,7 @@ export function Navigation({ onOpenLegal }: Readonly<NavigationProps>) {
   const drawerRef = useModal(drawerOpen, closeDrawer);
   const onWorks = location.pathname.replace(/\/$/, "") === "/works";
   const onDemo = location.pathname.replace(/\/$/, "") === "/demo";
+  const onPrivacy = location.pathname.replace(/\/$/, "") === "/privacy";
 
   /** "/works" → route; "#x" → scroll on home, or go to "/#x" from other pages. */
   const goTo = (href: string) => {
@@ -66,7 +67,7 @@ export function Navigation({ onOpenLegal }: Readonly<NavigationProps>) {
   };
 
   const isActive = (href: string) =>
-    href === "/works" ? onWorks : href === "/demo" ? onDemo : false;
+    href === "/works" ? onWorks : href === "/demo" ? onDemo : href === "#privacy-policy" ? onPrivacy : false;
   const ThemeIcon = mode === "dark" ? Sun : Moon;
 
   return (
@@ -148,9 +149,9 @@ export function Navigation({ onOpenLegal }: Readonly<NavigationProps>) {
         )}
       </AnimatePresence>
 
-      {/* ── Compact only: extended FAB for the main CTA (hidden on /demo so it never covers form fields) ── */}
+      {/* ── Compact only: extended FAB for the main CTA (hidden on /demo and /privacy) ── */}
       <AnimatePresence>
-        {scrolled && !drawerOpen && !onDemo && (
+        {scrolled && !drawerOpen && !onDemo && !onPrivacy && (
           <motion.button initial={{ opacity: 0, scale: 0.8 }} animate={{ opacity: 1, scale: 1, transition: tEnter }} exit={{ opacity: 0, scale: 0.8, transition: tExit }}
             onClick={() => handleNavClick({ href: "#contact" })} className="md-fab md:hidden fixed right-4 bottom-4 z-40" aria-label="Start a project">
             <Send /> Start a project

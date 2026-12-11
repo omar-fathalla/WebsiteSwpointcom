@@ -10,66 +10,12 @@ export interface LegalPolicy {
 export const LEGAL_POLICIES: Record<string, LegalPolicy> = {
   privacy: {
     id: "privacy",
-    title: "Privacy Policy",
-    badge: "Official Legal Policy",
-    lastUpdated: "September 28, 2026",
+    title: "Privacy Policy: Tashil Employee",
+    badge: "Version 1.0 · Bilingual (EN / AR)",
+    lastUpdated: "December 11, 2026",
     summary:
-      "This Privacy Policy applies to the Tashil Delegate mobile application and the Switch Point digital product studio web platform. We are committed to protecting your personal data, location privacy, and operational records.",
-    sections: [
-      {
-        heading: "1. Scope & Application",
-        content: [
-          "This Privacy Policy applies to both the Switch Point studio website (https://sw-point.com) and the Tashil Delegate mobile application, intended for internal use by authorized corporate employees, field representatives, and delegates.",
-          "Switch Point operates as a digital product engineering studio with registered offices in Alexandria, Egypt and Dubai, United Arab Emirates.",
-        ],
-      },
-      {
-        heading: "2. Information Collection and Use (Tashil Delegate App)",
-        content: [
-          "Location Data: The application collects precise GPS location data exclusively to verify attendance (check-in and check-out) at designated company zones and branch geofences. Location tracking operates strictly during active work shifts.",
-          "Camera and Photos: The application requests access to the device camera strictly to allow delegates to scan dynamic QR codes for attendance verification and upload real-time proof-of-performance photos. Native gallery uploads are restricted to ensure audit authenticity.",
-          "Personal Information: Information such as employee full name, verified phone number, mother's name (for three-factor authentication), and national employee ID are used solely for employee identification, shift scheduling, and internal HR management.",
-        ],
-      },
-      {
-        heading: "3. Website Data Collection & Analytics",
-        content: [
-          "When visiting https://sw-point.com, we may collect basic technical telemetry including browser type, device specifications, IP address, and anonymized user interaction analytics to improve website performance.",
-          "Contact form submissions (name, email address, phone number, and project scope) are processed strictly to respond to customer inquiries, provide project estimates, and execute commercial service agreements.",
-        ],
-      },
-      {
-        heading: "4. Zero Third-Party Data Sharing",
-        content: [
-          "All data is stored securely in our internal Google Cloud Firestore and encrypted Firebase Storage databases.",
-          "We do NOT sell, lease, rent, trade, or distribute delegate personal data, location records, or client project information to any third parties or advertisers whatsoever.",
-          "Data is strictly accessible only to authorized corporate administrators and human resources personnel within the client's isolated tenant hierarchy.",
-        ],
-      },
-      {
-        heading: "5. Security & Encryption Standards",
-        content: [
-          "We value your trust in providing personal and business information. We implement commercial-grade AES-256 encryption at rest and TLS 1.3 encryption in transit.",
-          "Role-based Firestore security rules enforce strict least-privilege boundaries, preventing unauthorized data queries between organizations or across unauthenticated devices.",
-        ],
-      },
-      {
-        heading: "6. Data Retention & User Rights",
-        content: [
-          "Employees and clients may request access to, correction of, or deletion of their personal records by contacting the company administration or designated HR compliance officer.",
-          "Operational attendance logs are retained according to the statutory labor compliance requirements of the operating jurisdiction (Egypt or the United Arab Emirates).",
-        ],
-      },
-      {
-        heading: "7. Contact Administration & Official Offices",
-        content: [
-          "Website: https://sw-point.com",
-          "Official Email: support@sw-point.com",
-          "Egypt Office: Commercial Market, Smouha, Alexandria, Egypt · Phone: +20 121 185 7725",
-          "UAE Office: Dubai, United Arab Emirates · WhatsApp: +971 55 871 5615",
-        ],
-      },
-    ],
+      "The full bilingual (English & Arabic) Privacy Policy for Tashil Employee (Switch Point) is published verbatim at https://www.sw-point.com/privacy.",
+    sections: [],
   },
 
   delivery: {
@@ -167,7 +113,7 @@ export const LEGAL_POLICIES: Record<string, LegalPolicy> = {
       {
         heading: "1. Acceptance of Terms",
         content: [
-          "By accessing the Switch Point website (https://sw-point.com) or utilizing the Tashil Delegate application, you acknowledge that you have read, understood, and agreed to be bound by these Terms of Service.",
+          "By accessing the Switch Point website (https://www.sw-point.com) or utilizing the Tashil Employee application, you acknowledge that you have read, understood, and agreed to be bound by these Terms of Service.",
         ],
       },
       {
@@ -180,7 +126,7 @@ export const LEGAL_POLICIES: Record<string, LegalPolicy> = {
       {
         heading: "3. Authorized Use & Code of Conduct",
         content: [
-          "Users of Tashil Delegate agree not to deploy mock GPS software, reverse engineer APKs, attempt unauthorized database queries, or share credentials with unauthorized third parties.",
+          "Users of Tashil Employee agree not to deploy mock GPS software, reverse engineer APKs, attempt unauthorized database queries, or share credentials with unauthorized third parties.",
           "Any deliberate attempts to tamper with geolocation or server time stamps constitute grounds for immediate account suspension and corporate audit.",
         ],
       },
@@ -217,11 +163,11 @@ export const LEGAL_POLICIES: Record<string, LegalPolicy> = {
         ],
       },
       {
-        heading: "3. Registered Corporate Locations",
+        heading: "3. Office Locations",
         content: [
           "Egypt Office: Commercial Market, Smouha, Alexandria, Egypt · Phone: +20 121 185 7725",
           "UAE Office: Dubai, United Arab Emirates · WhatsApp: +971 55 871 5615",
-          "Email: support@sw-point.com · Website: https://sw-point.com",
+          "Email: support@sw-point.com · Website: https://www.sw-point.com",
         ],
       },
     ],

@@ -15,6 +15,7 @@
         var l = window.location;
         if (/^\/works(\/|$)/.test(l.pathname)) l.replace('/works' + l.search + l.hash);
         else if (/^\/demo(\/|$)/.test(l.pathname)) l.replace('/demo' + l.search + l.hash);
+        else if (/^\/privacy(\/|$)/.test(l.pathname)) l.replace('/privacy' + l.search + l.hash);
         try {
           var t = localStorage.getItem('sp_theme');
           if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t);

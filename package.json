@@ -6,7 +6,7 @@
   "scripts": {
     "build": "vite build",
     "dev": "vite",
-    "postbuild": "mkdir -p dist/works dist/demo && cp dist/index.html dist/works/index.html && sed 's/index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1/noindex, nofollow/g; s/content=\"index, follow\"/content=\"noindex, nofollow\"/g' dist/index.html > dist/demo/index.html",
+    "postbuild": "mkdir -p dist/works dist/demo dist/privacy && cp dist/index.html dist/works/index.html && cp dist/index.html dist/privacy/index.html && sed 's/index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1/noindex, nofollow/g; s/content=\"index, follow\"/content=\"noindex, nofollow\"/g' dist/index.html > dist/demo/index.html",
     "typecheck": "tsc --noEmit -p ."
   },
   "dependencies": {
