@@ -3,6 +3,7 @@ import { Link } from "react-router";
 import { motion, useReducedMotion } from "motion/react";
 import { Send, Mail, ArrowRight, Globe, Loader2, AlertCircle, MapPin, Clock, ShieldCheck, FileText, RefreshCw, Truck, Info, Building, Lock, Check } from "lucide-react";
 import { CONTACT_FORM_URL } from "../services/contactEndpoint";
+import { trackLead } from "../analytics/tracking";
 import { useSnackbar } from "../md3/Snackbar";
 import { enter } from "../md3/motion";
 import { Logo, SectionHeader } from "../md3/Logo";
@@ -111,6 +112,7 @@ export function Contact({ onOpenLegal }: Readonly<ContactProps>) {
       }
 
       setSubmitted(true);
+      trackLead({ leadSource: "contact_form", contentName: "Contact form" });
       snack("Message sent — we'll reply within 24 business hours.");
     } catch (err) {
       console.error("Network error sending form:", err);
@@ -169,6 +171,11 @@ export function Contact({ onOpenLegal }: Readonly<ContactProps>) {
                       {o.rtl && <span className="text-body-small text-on-surface-variant" dir="rtl">{o.rtl}</span>}
                       {o.link && (
                         <a href={o.link.href} {...(o.link.ext ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+                          onClick={() => {
+                            if (o.link?.href.startsWith("https://wa.me/")) {
+                              trackLead({ leadSource: "whatsapp_contact", contentName: o.link.label });
+                            }
+                          }}
                           className="text-body-medium text-primary underline-offset-4 hover:underline py-1 break-all">{o.link.label}</a>
                       )}
                       {o.after && <span className="text-body-small text-on-surface-variant">{o.after}</span>}
