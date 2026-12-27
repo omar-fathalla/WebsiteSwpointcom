@@ -1,7 +1,7 @@
 import { Navigation } from "./components/Navigation";
 import { Hero } from "./components/Hero";
 import { WorksTeaser } from "./components/WorksTeaser";
-import { Routes, Route, useLocation, useNavigate } from "react-router";
+import { Routes, Route, Navigate, useLocation, useNavigate } from "react-router";
 import { CompanyProducts } from "./components/CompanyProducts";
 import { SubscriptionServices } from "./components/SubscriptionServices";
 import { CartProvider } from "./context/CartContext";
@@ -17,6 +17,7 @@ import { useEffect, useState, useCallback, useRef, lazy, Suspense } from "react"
 const WorksPage = lazy(() => import("./pages/WorksPage").then((m) => ({ default: m.WorksPage })));
 const DemoPage = lazy(() => import("./pages/DemoPage").then((m) => ({ default: m.DemoPage })));
 const PrivacyPage = lazy(() => import("./pages/PrivacyPage").then((m) => ({ default: m.PrivacyPage })));
+const LinksPage = lazy(() => import("./pages/LinksPage").then((m) => ({ default: m.LinksPage })));
 const LegalModal = lazy(() => import("./components/legal/LegalModal").then((m) => ({ default: m.LegalModal })));
  
 // ─── SEO Constants ───────────────────────────────────────────────────────────
@@ -367,26 +368,33 @@ export default function App() {
     // Canonical
     if (window.location.pathname === "/") setLink("canonical", `${SITE_CONFIG.url}/`);
  
-    // Open Graph
-    setMeta("og:type", "website", true);
-    setMeta("og:url", `${SITE_CONFIG.url}/`, true);
-    setMeta("og:title", SITE_CONFIG.title, true);
-    setMeta("og:description", SITE_CONFIG.description, true);
-    setMeta("og:image", SITE_CONFIG.ogImage, true);
-    setMeta("og:image:width", "1200", true);
-    setMeta("og:image:height", "630", true);
-    setMeta("og:image:alt", `${SITE_CONFIG.name} — Digital Product Studio`, true);
-    setMeta("og:site_name", SITE_CONFIG.name, true);
-    setMeta("og:locale", "en_US", true);
- 
-    // Twitter Card
-    setMeta("twitter:card", "summary_large_image");
-    setMeta("twitter:site", SITE_CONFIG.social.twitter);
-    setMeta("twitter:url", `${SITE_CONFIG.url}/`);
-    setMeta("twitter:title", SITE_CONFIG.title);
-    setMeta("twitter:description", SITE_CONFIG.description);
-    setMeta("twitter:image", SITE_CONFIG.ogImage);
-    setMeta("twitter:image:alt", `${SITE_CONFIG.name} — Digital Product Studio`);
+    // Open Graph — homepage defaults only; route effect owns /works, /privacy, /links.
+    if (window.location.pathname === "/") {
+      setMeta("og:type", "website", true);
+      setMeta("og:url", `${SITE_CONFIG.url}/`, true);
+      setMeta("og:title", SITE_CONFIG.title, true);
+      setMeta("og:description", SITE_CONFIG.description, true);
+      setMeta("og:image", SITE_CONFIG.ogImage, true);
+      setMeta("og:image:width", "1200", true);
+      setMeta("og:image:height", "630", true);
+      setMeta("og:image:alt", `${SITE_CONFIG.name} — Digital Product Studio`, true);
+      setMeta("og:site_name", SITE_CONFIG.name, true);
+      setMeta("og:locale", "en_US", true);
+
+      // Twitter Card
+      setMeta("twitter:card", "summary_large_image");
+      setMeta("twitter:site", SITE_CONFIG.social.twitter);
+      setMeta("twitter:url", `${SITE_CONFIG.url}/`);
+      setMeta("twitter:title", SITE_CONFIG.title);
+      setMeta("twitter:description", SITE_CONFIG.description);
+      setMeta("twitter:image", SITE_CONFIG.ogImage);
+      setMeta("twitter:image:alt", `${SITE_CONFIG.name} — Digital Product Studio`);
+    } else {
+      setMeta("og:type", "website", true);
+      setMeta("og:site_name", SITE_CONFIG.name, true);
+      setMeta("twitter:card", "summary_large_image");
+      setMeta("twitter:site", SITE_CONFIG.social.twitter);
+    }
  
     // Structured Data
     setJsonLd("ld-organization", organizationSchema);
@@ -398,6 +406,8 @@ export default function App() {
   }, []);
   const location = useLocation();
   const navigate = useNavigate();
+  const cleanPath = location.pathname.replace(/\/$/, "") || "/";
+  const isLinksPage = cleanPath === "/links" || cleanPath === "/tashil-links";
   const isFirstRouteView = useRef(true);
   const lastTrackedPath = useRef(`${location.pathname}${location.search}`);
 
@@ -430,6 +440,24 @@ export default function App() {
       setMeta("twitter:url", `${SITE_CONFIG.url}/privacy`);
       setMeta("twitter:title", privacyTitle);
       setMeta("twitter:description", privacyDescription);
+    } else if (cleanPath === "/links" || cleanPath === "/tashil-links") {
+      const linksTitle = "روابط تسهيل للموظفين | Tashil Employee";
+      const linksDescription = "روابط تسهيل للموظفين: زيارة الموقع، تحميل التطبيق من Google Play وApp Store، قناة يوتيوب، صفحة فيسبوك، وLinkedIn. sw-point.com";
+      document.title = linksTitle;
+      setMeta("description", linksDescription);
+      setMeta("robots", "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1");
+      setMeta("googlebot", "index, follow");
+      setLink("canonical", `${SITE_CONFIG.url}/links`);
+      setMeta("og:url", `${SITE_CONFIG.url}/links`, true);
+      setMeta("og:title", linksTitle, true);
+      setMeta("og:description", linksDescription, true);
+      setMeta("og:locale", "ar_EG", true);
+      setMeta("og:image", `${SITE_CONFIG.url}/tashil-logo.png`, true);
+      setMeta("og:image:alt", "شعار تسهيل للموظفين", true);
+      setMeta("twitter:url", `${SITE_CONFIG.url}/links`);
+      setMeta("twitter:title", linksTitle);
+      setMeta("twitter:description", linksDescription);
+      setMeta("twitter:image", `${SITE_CONFIG.url}/tashil-logo.png`);
     } else {
       document.title = SITE_CONFIG.title;
       setMeta("description", SITE_CONFIG.description);
@@ -503,6 +531,17 @@ export default function App() {
   useEffect(() => {
     setupSEO();
   }, [setupSEO]);
+
+  if (isLinksPage) {
+    return (
+      <Suspense fallback={<div className="min-h-screen" aria-busy="true" style={{ background: "#21005D" }} />}>
+        <Routes>
+          <Route path="/links" element={<LinksPage />} />
+          <Route path="/tashil-links" element={<Navigate to="/links" replace />} />
+        </Routes>
+      </Suspense>
+    );
+  }
 
   return (
     <CartProvider>
