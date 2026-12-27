@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import { Link } from "react-router";
 import { DEMO_LEAD_URL } from "../../services/demoEndpoint";
+import { trackLead } from "../../analytics/tracking";
 import {
   QrCode,
   ShieldAlert,
@@ -42,12 +43,6 @@ interface FormState {
 }
 
 type FieldKey = "name" | "company" | "country" | "phone" | "email" | "team_size" | "preferred_time";
-
-declare global {
-  interface Window {
-    dataLayer?: Record<string, unknown>[];
-  }
-}
 
 const STORAGE_KEY = "tashil_demo_attribution_v1";
 const UTM_KEYS = ["utm_source", "utm_medium", "utm_campaign", "utm_term", "utm_content"] as const;
@@ -467,6 +462,7 @@ export function TashilDemoSection() {
         country: payload.country,
         team_size: payload.team_size,
       });
+      trackLead({ leadSource: "tashil_demo_form", contentName: "Tashil demo form" });
     } catch {
       setErrorBanner(
         "A network error occurred. Please check your internet connection and try again, or contact us on WhatsApp.",
@@ -896,9 +892,10 @@ export function TashilDemoSection() {
                       href={WA_EG_URL}
                       target="_blank"
                       rel="noopener noreferrer"
-                      onClick={() =>
-                        trackDemoEvent("whatsapp_click", { country: "EG", link_url: WA_EG_URL })
-                      }
+                      onClick={() => {
+                        trackDemoEvent("whatsapp_click", { country: "EG", link_url: WA_EG_URL });
+                        trackLead({ leadSource: "whatsapp_demo_eg", contentName: "WhatsApp Egypt demo" });
+                      }}
                       className="md-btn min-h-[40px] px-4 rounded-full text-[14px] font-bold"
                       style={{ background: "#EADDFF", color: "#21005D" }}
                     >
@@ -942,9 +939,10 @@ export function TashilDemoSection() {
                       href={WA_AE_URL}
                       target="_blank"
                       rel="noopener noreferrer"
-                      onClick={() =>
-                        trackDemoEvent("whatsapp_click", { country: "AE", link_url: WA_AE_URL })
-                      }
+                      onClick={() => {
+                        trackDemoEvent("whatsapp_click", { country: "AE", link_url: WA_AE_URL });
+                        trackLead({ leadSource: "whatsapp_demo_ae", contentName: "WhatsApp UAE demo" });
+                      }}
                       className="md-btn min-h-[40px] px-4 rounded-full text-[14px] font-bold"
                       style={{ background: "#EADDFF", color: "#21005D" }}
                     >
@@ -1023,9 +1021,10 @@ export function TashilDemoSection() {
                         href={WA_EG_URL}
                         target="_blank"
                         rel="noopener noreferrer"
-                        onClick={() =>
-                          trackDemoEvent("whatsapp_click", { country: "EG", link_url: WA_EG_URL })
-                        }
+                        onClick={() => {
+                          trackDemoEvent("whatsapp_click", { country: "EG", link_url: WA_EG_URL });
+                          trackLead({ leadSource: "whatsapp_demo_eg", contentName: "WhatsApp Egypt demo" });
+                        }}
                         className="md-btn px-5 rounded-full font-bold"
                         style={{ background: "#EADDFF", color: "#21005D" }}
                       >

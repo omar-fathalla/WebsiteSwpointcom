@@ -10,7 +10,8 @@ import { CartDrawer } from "./components/cart/CartDrawer";
 import { CheckoutModal } from "./components/cart/CheckoutModal";
 import { PaymentResult } from "./components/cart/PaymentResult";
 import { Contact } from "./components/Contact";
-import { useEffect, useState, useCallback, lazy, Suspense } from "react";
+import { trackSpaPageView } from "./analytics/tracking";
+import { useEffect, useState, useCallback, useRef, lazy, Suspense } from "react";
 
 // Code-split: /works, /demo, /privacy and the legal dialog are not needed for first paint of the homepage.
 const WorksPage = lazy(() => import("./pages/WorksPage").then((m) => ({ default: m.WorksPage })));
@@ -397,6 +398,8 @@ export default function App() {
   }, []);
   const location = useLocation();
   const navigate = useNavigate();
+  const isFirstRouteView = useRef(true);
+  const lastTrackedPath = useRef(`${location.pathname}${location.search}`);
 
   // Per-route title + scroll to /#section after cross-page navigation
   useEffect(() => {
@@ -440,11 +443,22 @@ export default function App() {
       setMeta("twitter:title", SITE_CONFIG.title);
       setMeta("twitter:description", SITE_CONFIG.description);
     }
+
+    // Meta Pixel + GA4 already record the first full page load from index.html.
+    // Fire subsequent client-side route transitions only, after the title is set.
+    const trackedPath = `${location.pathname}${location.search}`;
+    if (isFirstRouteView.current) {
+      isFirstRouteView.current = false;
+    } else if (lastTrackedPath.current !== trackedPath) {
+      lastTrackedPath.current = trackedPath;
+      trackSpaPageView(trackedPath);
+    }
+
     if (location.hash) {
       const t = setTimeout(() => document.querySelector(location.hash)?.scrollIntoView({ behavior: "smooth" }), 150);
       return () => clearTimeout(t);
     }
-  }, [location.pathname, location.hash]);
+  }, [location.pathname, location.hash, location.search]);
 
   const [legalModalOpen, setLegalModalOpen] = useState(false);
   const [legalLoaded, setLegalLoaded] = useState(false);
