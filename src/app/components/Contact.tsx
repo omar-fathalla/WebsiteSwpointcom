@@ -7,6 +7,7 @@ import { trackLead } from "../analytics/tracking";
 import { useSnackbar } from "../md3/Snackbar";
 import { enter } from "../md3/motion";
 import { Logo, SectionHeader } from "../md3/Logo";
+import { EnglishLegalFooterLine } from "./legal/LegalEntity";
 
 
 function LinkedinIcon({ size = 16, className = "" }: Readonly<{ size?: number; className?: string }>) {
@@ -290,7 +291,10 @@ export function Contact({ onOpenLegal }: Readonly<ContactProps>) {
           </div>
           <hr className="md-divider" />
           <div className="pt-6 flex flex-col md:flex-row items-center justify-between gap-3 text-body-small text-on-surface-variant">
-            <p className="text-center md:text-left">&copy; 2026 Switch Point. All rights reserved. Offices in Alexandria, Egypt &amp; Dubai, UAE.</p>
+            <div className="text-center md:text-left">
+              <p>&copy; 2026 Switch Point. All rights reserved. Offices in Alexandria, Egypt &amp; Dubai, UAE.</p>
+              <EnglishLegalFooterLine className="mt-1" />
+            </div>
             <div className="flex items-center gap-4">
               <span className="flex items-center gap-1.5"><Lock size={14} /> 256-Bit SSL Encrypted</span>
               <a href="mailto:support@sw-point.com" className="text-primary hover:underline py-3">support@sw-point.com</a>

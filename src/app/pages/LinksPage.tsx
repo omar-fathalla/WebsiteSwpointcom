@@ -1,5 +1,6 @@
 import { useEffect, type ReactNode } from "react";
 import { ExternalLink, Globe } from "lucide-react";
+import { EnglishLegalFooterLine } from "../components/legal/LegalEntity";
 
 const TASHIL = {
   deep: "rgb(33, 0, 93)",
@@ -274,6 +275,9 @@ export function LinksPage() {
             sw-point.com
           </a>
         </p>
+        <div style={{ color: TASHIL.onSurfaceVariant }}>
+          <EnglishLegalFooterLine className="mt-3 text-center text-[13px] leading-6" />
+        </div>
       </main>
     </div>
   );

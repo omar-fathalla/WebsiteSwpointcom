@@ -135,6 +135,9 @@ async function prerenderRoute(page, origin, route) {
   if (!html.includes('rel="canonical"')) {
     throw new Error(`Pre-render for ${route.path} is missing a canonical link`);
   }
+  if (!html.includes("محمد احمد حسن فتح الله")) {
+    throw new Error(`Pre-render for ${route.path} is missing the legal business name`);
+  }
 
   const outFile = path.join(DIST, route.file);
   await mkdir(path.dirname(outFile), { recursive: true });
