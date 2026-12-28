@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useInView, animate, useReducedMotion } from "motion/react";
 import { ChevronLeft, ChevronRight, Check, ArrowRight, Layers, ExternalLink, Pause, Play } from "lucide-react";
+import { Link } from "react-router";
 import { PRODUCTS, Product, ProductId } from "./productsData";
 import { TONE } from "./productTone";
+import { isHydratingPrerender, shouldSkipEnterMotion } from "../seo/hydrate";
 import { SectionHeader } from "../md3/Logo";
 import { enter, md, tEnter, tExit } from "../md3/motion";
 import { onRovingKeyDown } from "../md3/a11y";
@@ -11,21 +13,43 @@ function scrollToId(id: string) {
   document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
 }
 
+function landingPathFor(id: ProductId): string {
+  switch (id) {
+    case "tashil":
+      return "/en/tashil/";
+    case "gift":
+      return "/en/tashil-gift/";
+    case "data":
+      return "/en/tashil-data-sharing/";
+    default: {
+      const exhaustive: never = id;
+      return exhaustive;
+    }
+  }
+}
+
 function Counter({ value, suffix = "" }: { value: number; suffix?: string }) {
   const ref = useRef<HTMLSpanElement>(null);
   const inView = useInView(ref, { once: true, margin: "-40px" });
   const reduced = useReducedMotion();
-  const [n, setN] = useState(0);
+  const skipEnter = shouldSkipEnterMotion(reduced);
+  const [n, setN] = useState(() => (skipEnter || isHydratingPrerender() ? value : 0));
   useEffect(() => {
     if (!inView) return;
-    if (reduced) { setN(value); return; }
+    if (skipEnter) { setN(value); return; }
     const c = animate(0, value, { duration: md.dur.long4, ease: md.ease.emphasizedDecel as unknown as [number, number, number, number], onUpdate: (v) => setN(Math.round(v)) });
     return () => c.stop();
-  }, [inView, value, reduced]);
-  return <span ref={ref}>{n.toLocaleString()}{suffix}</span>;
+  }, [inView, value, reduced, skipEnter]);
+  return (
+    <span ref={ref}>
+      <span>{n.toLocaleString()}</span>
+      {suffix ? <span>{suffix}</span> : null}
+    </span>
+  );
 }
 
 function Gallery({ p }: { p: Product }) {
+  const skipEnter = shouldSkipEnterMotion(useReducedMotion());
   const [i, setI] = useState(0);
   const [paused, setPaused] = useState(false);
   const [userPaused, setUserPaused] = useState(false);
@@ -44,9 +68,10 @@ function Gallery({ p }: { p: Product }) {
   const img = (
     <AnimatePresence mode="wait">
       <motion.img key={shot.src} src={shot.src} alt={`${p.name} — ${shot.caption}`} loading="lazy"
-        initial={{ opacity: 0 }} animate={{ opacity: 1, transition: { duration: md.dur.medium2 } }} exit={{ opacity: 0, transition: tExit }}
+        initial={skipEnter ? { opacity: 1 } : { opacity: 0 }} animate={{ opacity: 1, transition: { duration: md.dur.medium2 } }} exit={{ opacity: 0, transition: tExit }}
         drag="x" dragConstraints={{ left: 0, right: 0 }}
         onDragEnd={(_, info) => { if (info.offset.x < -50) go(1); else if (info.offset.x > 50) go(-1); }}
+        suppressHydrationWarning
         className="w-full h-full object-contain select-none bg-surface-container-lowest" />
     </AnimatePresence>
   );
@@ -92,8 +117,10 @@ function Gallery({ p }: { p: Product }) {
 export function CompanyProducts() {
   const [active, setActive] = useState<ProductId>("tashil");
   const reduced = useReducedMotion();
+  const skipEnter = shouldSkipEnterMotion(reduced);
   const p = PRODUCTS.find((x) => x.id === active)!;
   const tone = TONE[p.id];
+  const landingPath = landingPathFor(p.id);
 
   const subscribe = () => {
     window.dispatchEvent(new CustomEvent("sp:subscription-tab", { detail: active }));
@@ -118,7 +145,7 @@ export function CompanyProducts() {
 
         <AnimatePresence mode="wait">
           <motion.div key={p.id} id="product-panel" role="tabpanel" tabIndex={0} aria-labelledby={`tab-${p.id}`}
-            initial={{ opacity: 0, y: reduced ? 0 : 16 }} animate={{ opacity: 1, y: 0, transition: tEnter }} exit={{ opacity: 0, transition: tExit }}>
+            initial={skipEnter ? { opacity: 1 } : { opacity: 0, y: reduced ? 0 : 16 }} animate={{ opacity: 1, y: 0, transition: tEnter }} exit={{ opacity: 0, transition: tExit }}>
             <div className={`grid grid-cols-1 gap-8 lg:gap-12 items-center ${p.frame === "phone" ? "lg:grid-cols-[1fr_340px]" : "lg:grid-cols-[1fr_1.35fr]"}`}>
               <div className="min-w-0">
                 <span className="md-chip selected" style={{ background: tone.container, color: tone.onContainer, paddingLeft: 12, paddingRight: 12 }}>Product</span>
@@ -136,7 +163,7 @@ export function CompanyProducts() {
                 </div>
                 <ul className="mt-6 grid sm:grid-cols-2 gap-x-4 gap-y-2">
                   {p.features.map((f) => (
-                    <li key={f} className="flex items-start gap-2 text-body-medium text-on-surface-variant"><Check size={18} className="shrink-0" style={{ color: tone.fg }} />{f}</li>
+                    <li key={f} className="flex items-start gap-2 text-body-medium text-on-surface-variant"><Check size={18} className="shrink-0" style={{ color: tone.fg }} /><span>{f}</span></li>
                   ))}
                 </ul>
                 <ul className="mt-6 flex flex-wrap gap-2" aria-label="Tech stack">
@@ -172,9 +199,11 @@ export function CompanyProducts() {
             </div>
 
             <div className="mt-10 flex flex-wrap gap-3">
-              <button onClick={subscribe} className="md-btn md-btn-filled trailing-icon">Subscribe to {p.name} <ArrowRight /></button>
+              <button onClick={subscribe} className="md-btn md-btn-filled trailing-icon"><span>{`Subscribe to ${p.name}`}</span> <ArrowRight /></button>
+              <Link to={landingPath} className="md-btn md-btn-tonal">Product page</Link>
+              <Link to={landingPath.replace("/en/", "/ar/")} className="md-btn md-btn-outlined" hrefLang="ar">الصفحة العربية</Link>
               {p.url && (
-                <a href={p.url} target="_blank" rel="noopener noreferrer" className="md-btn md-btn-text trailing-icon">Visit platform <ExternalLink /></a>
+                <a href={p.url} target="_blank" rel="noopener noreferrer" className="md-btn md-btn-text trailing-icon"><span>Visit platform</span> <ExternalLink /></a>
               )}
             </div>
           </motion.div>

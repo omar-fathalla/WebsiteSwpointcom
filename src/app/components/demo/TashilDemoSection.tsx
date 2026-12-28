@@ -498,17 +498,18 @@ export function TashilDemoSection() {
         className="relative overflow-hidden py-12 md:py-20"
         style={{
           background:
-            "linear-gradient(135deg, #21005D 0%, #4F378B 48%, #6750A4 100%)",
-          color: "#FFFFFF",
+            "linear-gradient(135deg, rgb(33, 0, 93) 0%, rgb(79, 55, 139) 48%, rgb(103, 80, 164) 100%)",
+          color: "rgb(255, 255, 255)",
         }}
       >
         {/* Decorative subtle purple radial glow */}
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0"
+          suppressHydrationWarning
           style={{
             background:
-              "radial-gradient(circle at 82% 20%, rgba(234,221,255,0.22), transparent 45%), radial-gradient(circle at 18% 85%, rgba(101,85,143,0.35), transparent 50%)",
+              "radial-gradient(circle at 82% 20%, rgba(234, 221, 255, 0.22), transparent 45%), radial-gradient(circle at 18% 85%, rgba(101, 85, 143, 0.35), transparent 50%)",
           }}
         />
 
@@ -518,7 +519,7 @@ export function TashilDemoSection() {
             <div className="lg:col-span-6 flex flex-col gap-5 min-w-0">
               <div
                 className="inline-flex items-center gap-2 self-start px-3.5 py-1.5 rounded-full text-[13px] font-bold"
-                style={{ background: "#EADDFF", color: "#21005D" }}
+                style={{ background: "rgb(234, 221, 255)", color: "rgb(33, 0, 93)" }}
               >
                 <Smartphone className="w-4 h-4 shrink-0" aria-hidden="true" />
                 <span>Tashil by Switch Point · Egypt &amp; UAE</span>
@@ -531,18 +532,18 @@ export function TashilDemoSection() {
                 <span className="block">Track your field team from one app</span>
                 <span
                   className="block mt-3 text-[18px] sm:text-[21px] lg:text-[23px] font-semibold leading-[1.45]"
-                  style={{ color: "#EADDFF", textWrap: "balance" }}
+                  style={{ color: "rgb(234, 221, 255)", textWrap: "balance" }}
                 >
-                  <span className="inline-block whitespace-nowrap">QR</span> or branch-radius
-                  attendance, with{" "}
-                  <span className="inline-block whitespace-nowrap">Fake GPS</span> check-ins
-                  blocked
+                  <span className="inline-block whitespace-nowrap">QR</span>
+                  <span> or branch-radius attendance, with </span>
+                  <span className="inline-block whitespace-nowrap">Fake GPS</span>
+                  <span> check-ins blocked</span>
                 </span>
               </h1>
 
               <p
                 className="text-[16px] sm:text-[17px] leading-[1.65] m-0 max-w-xl"
-                style={{ color: "rgba(255,255,255,0.9)" }}
+                style={{ color: "rgba(255, 255, 255, 0.9)" }}
               >
                 Tashil helps you manage field team attendance, live supervisor tracking, offline
                 photo reports, leave and permission requests, and payroll.
@@ -552,7 +553,7 @@ export function TashilDemoSection() {
                 <a
                   href="#demo-form"
                   className="md-btn w-full sm:w-auto min-h-[50px] px-7 text-[16px] font-bold rounded-full"
-                  style={{ background: "#EADDFF", color: "#21005D" }}
+                  style={{ background: "rgb(234, 221, 255)", color: "rgb(33, 0, 93)" }}
                 >
                   Book a demo
                   <ArrowRight className="w-5 h-5" aria-hidden="true" />
@@ -561,9 +562,9 @@ export function TashilDemoSection() {
                   href="#demo-features"
                   className="md-btn w-full sm:w-auto min-h-[50px] px-7 text-[16px] font-bold rounded-full border"
                   style={{
-                    background: "rgba(255,255,255,0.08)",
-                    color: "#FFFFFF",
-                    borderColor: "rgba(234,221,255,0.45)",
+                    background: "rgba(255, 255, 255, 0.08)",
+                    color: "rgb(255, 255, 255)",
+                    borderColor: "rgba(234, 221, 255, 0.45)",
                   }}
                 >
                   Explore features
@@ -590,7 +591,7 @@ export function TashilDemoSection() {
                       }`}
                       style={{
                         borderColor: "rgba(234, 221, 255, 0.28)",
-                        background: "#21005D",
+                        background: "rgb(33, 0, 93)",
                       }}
                     >
                       <img
@@ -617,7 +618,7 @@ export function TashilDemoSection() {
           <div className="text-center max-w-2xl mx-auto mb-10">
             <span
               className="inline-block px-3.5 py-1 rounded-full text-[13px] font-bold mb-3"
-              style={{ background: "#EADDFF", color: "#21005D" }}
+              style={{ background: "rgb(234, 221, 255)", color: "rgb(33, 0, 93)" }}
             >
               Inside the app
             </span>
@@ -634,7 +635,7 @@ export function TashilDemoSection() {
           <div
             className="rounded-[28px] p-4 sm:p-6 mb-10 overflow-hidden"
             style={{
-              background: "linear-gradient(135deg, #21005D 0%, #523A8E 55%, #6750A4 100%)",
+              background: "linear-gradient(135deg, rgb(33, 0, 93) 0%, rgb(82, 58, 142) 55%, rgb(103, 80, 164) 100%)",
               boxShadow: "var(--md-elevation-2)",
             }}
           >
@@ -657,11 +658,11 @@ export function TashilDemoSection() {
                     className="shrink-0 snap-start whitespace-nowrap px-3.5 py-2 rounded-full text-[13px] font-bold transition-colors cursor-pointer border"
                     style={
                       isSelected
-                        ? { background: "#EADDFF", color: "#21005D", borderColor: "#EADDFF" }
+                        ? { background: "rgb(234, 221, 255)", color: "rgb(33, 0, 93)", borderColor: "rgb(234, 221, 255)" }
                         : {
-                            background: "rgba(255,255,255,0.1)",
-                            color: "#FFFFFF",
-                            borderColor: "rgba(234,221,255,0.28)",
+                            background: "rgba(255, 255, 255, 0.1)",
+                            color: "rgb(255, 255, 255)",
+                            borderColor: "rgba(234, 221, 255, 0.28)",
                           }
                     }
                   >
@@ -685,7 +686,7 @@ export function TashilDemoSection() {
                       isSelected ? "scale-[1.01]" : "opacity-85 hover:opacity-100"
                     }`}
                     style={{
-                      borderColor: isSelected ? "#EADDFF" : "rgba(234,221,255,0.22)",
+                      borderColor: isSelected ? "rgb(234, 221, 255)" : "rgba(234, 221, 255, 0.22)",
                     }}
                   >
                     <img
@@ -706,9 +707,9 @@ export function TashilDemoSection() {
             <div
               className="mt-5 rounded-[20px] p-4 sm:p-5 flex flex-col sm:flex-row items-center gap-5 border"
               style={{
-                background: "rgba(255,255,255,0.1)",
-                borderColor: "rgba(234,221,255,0.25)",
-                color: "#FFFFFF",
+                background: "rgba(255, 255, 255, 0.1)",
+                borderColor: "rgba(234, 221, 255, 0.25)",
+                color: "rgb(255, 255, 255)",
               }}
             >
               <img
@@ -723,17 +724,17 @@ export function TashilDemoSection() {
               <div className="text-center sm:text-left">
                 <span
                   className="inline-block px-3 py-0.5 rounded-full text-[12px] font-bold mb-2"
-                  style={{ background: "#EADDFF", color: "#21005D" }}
+                  style={{ background: "rgb(234, 221, 255)", color: "rgb(33, 0, 93)" }}
                 >
-                  Screen {PANO_SLIDES[activeSlide].id} of 06
+                  {`Screen ${PANO_SLIDES[activeSlide].id} of 06`}
                 </span>
                 <h3 className="text-[20px] font-extrabold text-white m-0">
                   {PANO_SLIDES[activeSlide].title}
                 </h3>
-                <p className="mt-1.5 text-[15px] m-0" style={{ color: "rgba(255,255,255,0.9)" }}>
+                <p className="mt-1.5 text-[15px] m-0" style={{ color: "rgba(255, 255, 255, 0.9)" }}>
                   {PANO_SLIDES[activeSlide].caption}
                 </p>
-                <p className="mt-2 text-[13px] m-0" style={{ color: "#EADDFF" }}>
+                <p className="mt-2 text-[13px] m-0" style={{ color: "rgb(234, 221, 255)" }}>
                   {PANO_SLIDES[activeSlide].alt}
                 </p>
               </div>
@@ -751,7 +752,7 @@ export function TashilDemoSection() {
                 >
                   <span
                     className="w-12 h-12 rounded-[14px] grid place-items-center shrink-0"
-                    style={{ background: "#EADDFF", color: "#21005D" }}
+                    style={{ background: "rgb(234, 221, 255)", color: "rgb(33, 0, 93)" }}
                     aria-hidden="true"
                   >
                     <Icon className="w-6 h-6" />
@@ -775,7 +776,7 @@ export function TashilDemoSection() {
           <div className="text-center max-w-2xl mx-auto mb-10">
             <span
               className="inline-block px-3.5 py-1 rounded-full text-[13px] font-bold mb-3"
-              style={{ background: "#EADDFF", color: "#21005D" }}
+              style={{ background: "rgb(234, 221, 255)", color: "rgb(33, 0, 93)" }}
             >
               Demo steps
             </span>
@@ -795,7 +796,7 @@ export function TashilDemoSection() {
               >
                 <span
                   className="w-10 h-10 rounded-[12px] grid place-items-center text-[15px] font-extrabold"
-                  style={{ background: "#6750A4", color: "#FFFFFF" }}
+                  style={{ background: "rgb(103, 80, 164)", color: "rgb(255, 255, 255)" }}
                   aria-hidden="true"
                 >
                   {s.num}
@@ -814,7 +815,7 @@ export function TashilDemoSection() {
           <div className="text-center mb-10">
             <span
               className="inline-block px-3.5 py-1 rounded-full text-[13px] font-bold mb-3"
-              style={{ background: "#EADDFF", color: "#21005D" }}
+              style={{ background: "rgb(234, 221, 255)", color: "rgb(33, 0, 93)" }}
             >
               FAQ
             </span>
@@ -855,7 +856,7 @@ export function TashilDemoSection() {
               <div>
                 <span
                   className="inline-block px-3.5 py-1 rounded-full text-[13px] font-bold mb-3"
-                  style={{ background: "#EADDFF", color: "#21005D" }}
+                  style={{ background: "rgb(234, 221, 255)", color: "rgb(33, 0, 93)" }}
                 >
                   Get started
                 </span>
@@ -877,7 +878,7 @@ export function TashilDemoSection() {
                   <div className="flex items-center justify-between gap-2">
                     <span
                       className="px-2.5 py-0.5 rounded-full text-[12px] font-extrabold"
-                      style={{ background: "#EADDFF", color: "#21005D" }}
+                      style={{ background: "rgb(234, 221, 255)", color: "rgb(33, 0, 93)" }}
                     >
                       Egypt
                     </span>
@@ -897,7 +898,7 @@ export function TashilDemoSection() {
                         trackLead({ leadSource: "whatsapp_demo_eg", contentName: "WhatsApp Egypt demo" });
                       }}
                       className="md-btn min-h-[40px] px-4 rounded-full text-[14px] font-bold"
-                      style={{ background: "#EADDFF", color: "#21005D" }}
+                      style={{ background: "rgb(234, 221, 255)", color: "rgb(33, 0, 93)" }}
                     >
                       <MessageCircle className="w-4 h-4" aria-hidden="true" />
                       WhatsApp Egypt
@@ -924,7 +925,7 @@ export function TashilDemoSection() {
                   <div className="flex items-center justify-between gap-2">
                     <span
                       className="px-2.5 py-0.5 rounded-full text-[12px] font-extrabold"
-                      style={{ background: "#EADDFF", color: "#21005D" }}
+                      style={{ background: "rgb(234, 221, 255)", color: "rgb(33, 0, 93)" }}
                     >
                       UAE
                     </span>
@@ -944,7 +945,7 @@ export function TashilDemoSection() {
                         trackLead({ leadSource: "whatsapp_demo_ae", contentName: "WhatsApp UAE demo" });
                       }}
                       className="md-btn min-h-[40px] px-4 rounded-full text-[14px] font-bold"
-                      style={{ background: "#EADDFF", color: "#21005D" }}
+                      style={{ background: "rgb(234, 221, 255)", color: "rgb(33, 0, 93)" }}
                     >
                       <MessageCircle className="w-4 h-4" aria-hidden="true" />
                       WhatsApp UAE
@@ -998,7 +999,7 @@ export function TashilDemoSection() {
                   >
                     <span
                       className="w-14 h-14 rounded-full grid place-items-center"
-                      style={{ background: "#EADDFF", color: "#21005D" }}
+                      style={{ background: "rgb(234, 221, 255)", color: "rgb(33, 0, 93)" }}
                     >
                       <CheckCircle2 className="w-8 h-8" />
                     </span>
@@ -1026,7 +1027,7 @@ export function TashilDemoSection() {
                           trackLead({ leadSource: "whatsapp_demo_eg", contentName: "WhatsApp Egypt demo" });
                         }}
                         className="md-btn px-5 rounded-full font-bold"
-                        style={{ background: "#EADDFF", color: "#21005D" }}
+                        style={{ background: "rgb(234, 221, 255)", color: "rgb(33, 0, 93)" }}
                       >
                         Chat on WhatsApp
                       </a>
@@ -1274,7 +1275,7 @@ export function TashilDemoSection() {
                       id="demo-submit-btn"
                       disabled={loading}
                       className="md-btn w-full min-h-[50px] rounded-full text-[16px] font-bold"
-                      style={{ background: "#6750A4", color: "#FFFFFF" }}
+                      style={{ background: "rgb(103, 80, 164)", color: "rgb(255, 255, 255)" }}
                     >
                       {loading ? (
                         <>
@@ -1287,14 +1288,14 @@ export function TashilDemoSection() {
                     </button>
 
                     <p className="text-[13px] text-on-surface-variant text-center m-0">
-                      We use your details only to follow up on your demo request —{" "}
+                      <span>We use your details only to follow up on your demo request — </span>
                       <Link
                         to="/privacy"
                         className="font-bold underline underline-offset-4 text-primary"
                       >
                         Privacy Policy
                       </Link>
-                      .
+                      <span>.</span>
                     </p>
                   </form>
                 )}

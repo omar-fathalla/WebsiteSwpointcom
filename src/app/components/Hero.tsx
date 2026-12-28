@@ -1,6 +1,7 @@
 import { motion, useReducedMotion } from "motion/react";
 import { ArrowRight, MapPin } from "lucide-react";
 import { md } from "../md3/motion";
+import { shouldSkipEnterMotion } from "../seo/hydrate";
 
 const STATS = [
   { value: "10+", label: "Years Experience" },
@@ -15,10 +16,13 @@ const ease = md.ease.emphasizedDecel as unknown as [number, number, number, numb
 
 export function Hero() {
   const reduced = useReducedMotion();
+  const skipEnter = shouldSkipEnterMotion(reduced);
   const rise = (delay: number) =>
-    reduced
-      ? { initial: { opacity: 0 }, animate: { opacity: 1 }, transition: { duration: md.dur.short4 } }
-      : { initial: { opacity: 0, y: 24 }, animate: { opacity: 1, y: 0 }, transition: { duration: md.dur.long2, delay, ease } };
+    skipEnter
+      ? { initial: { opacity: 1 }, animate: { opacity: 1 } }
+      : reduced
+        ? { initial: { opacity: 0 }, animate: { opacity: 1 }, transition: { duration: md.dur.short4 } }
+        : { initial: { opacity: 0, y: 24 }, animate: { opacity: 1, y: 0 }, transition: { duration: md.dur.long2, delay, ease } };
 
   const scrollTo = (id: string) => document.querySelector(id)?.scrollIntoView({ behavior: "smooth" });
 
@@ -49,7 +53,7 @@ export function Hero() {
 
             <motion.div {...rise(0.15)} className="flex flex-wrap gap-3">
               <button onClick={() => scrollTo("#work")} aria-label="View our case studies and portfolio projects" className="md-btn md-btn-filled trailing-icon">
-                View Case Studies <ArrowRight />
+                <span>View Case Studies</span> <ArrowRight />
               </button>
               <button onClick={() => scrollTo("#contact")} aria-label="Start a project with Switch Point" className="md-btn md-btn-outlined">
                 Start a Project
@@ -76,7 +80,7 @@ export function Hero() {
             <figure className="md-card md-card-elevated overflow-hidden">
               <img src={PORTRAIT_SRC} alt={PORTRAIT_ALT} width={800} height={800} loading="eager" decoding="async" className="w-full aspect-square object-cover block" />
               <figcaption className="flex items-center gap-2 px-4 h-14 text-label-large text-on-surface-variant">
-                <MapPin size={18} className="text-primary" /> Switch Point · Dubai &amp; Alexandria
+                <MapPin size={18} className="text-primary" /> <span>Switch Point · Dubai &amp; Alexandria</span>
               </figcaption>
             </figure>
             <dl className="grid grid-cols-3 gap-2">

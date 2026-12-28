@@ -7,17 +7,20 @@
     <meta name="robots" content="noindex" />
     <meta name="theme-color" content="#fbf8ff" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#121318" media="(prefers-color-scheme: dark)" />
-    <link rel="icon" type="image/png" href="/favicon.png" />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
     <script>
       // GitHub Pages SPA fallback: only real app routes (/works/…) are sent back into the app;
       // every other unknown URL shows this 404 page instead of silently landing on the homepage.
       (function () {
         var l = window.location;
-        if (/^\/works(\/|$)/.test(l.pathname)) l.replace('/works' + l.search + l.hash);
-        else if (/^\/demo(\/|$)/.test(l.pathname)) l.replace('/demo' + l.search + l.hash);
-        else if (/^\/privacy(\/|$)/.test(l.pathname)) l.replace('/privacy' + l.search + l.hash);
-        else if (/^\/links(\/|$)/.test(l.pathname)) l.replace('/links' + l.search + l.hash);
-        else if (/^\/tashil-links(\/|$)/.test(l.pathname)) l.replace('/links' + l.search + l.hash);
+        if (/^\/works(\/|$)/.test(l.pathname)) l.replace('/works/' + l.search + l.hash);
+        else if (/^\/demo(\/|$)/.test(l.pathname)) l.replace('/demo/' + l.search + l.hash);
+        else if (/^\/privacy(\/|$)/.test(l.pathname)) l.replace('/privacy/' + l.search + l.hash);
+        else if (/^\/links(\/|$)/.test(l.pathname)) l.replace('/links/' + l.search + l.hash);
+        else if (/^\/tashil-links(\/|$)/.test(l.pathname)) l.replace('/links/' + l.search + l.hash);
+        else if (/^\/en(\/|$)/.test(l.pathname)) l.replace(l.pathname.replace(/\/?$/, '/') + l.search + l.hash);
+        else if (/^\/ar(\/|$)/.test(l.pathname)) l.replace(l.pathname.replace(/\/?$/, '/') + l.search + l.hash);
         try {
           var t = localStorage.getItem('sp_theme');
           if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t);

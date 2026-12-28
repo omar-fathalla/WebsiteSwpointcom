@@ -6,7 +6,8 @@
   "scripts": {
     "build": "vite build",
     "dev": "vite",
-    "postbuild": "mkdir -p dist/works dist/demo dist/privacy dist/links dist/tashil-links && cp dist/index.html dist/works/index.html && cp dist/index.html dist/privacy/index.html && cp dist/index.html dist/links/index.html && cp dist/index.html dist/tashil-links/index.html && sed 's/index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1/noindex, nofollow/g; s/content=\"index, follow\"/content=\"noindex, nofollow\"/g' dist/index.html > dist/demo/index.html",
+    "preview": "vite preview",
+    "postbuild": "node scripts/prerender.mjs",
     "typecheck": "tsc --noEmit -p ."
   },
   "dependencies": {
@@ -72,6 +73,7 @@
     "@types/react": "^18.3.31",
     "@types/react-dom": "^18.3.7",
     "@vitejs/plugin-react": "4.7.0",
+    "puppeteer-core": "^26.3.0",
     "tailwindcss": "4.1.12",
     "typescript": "^7.0.2",
     "vite": "6.3.5"

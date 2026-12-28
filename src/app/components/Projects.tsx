@@ -64,7 +64,7 @@ const PROJECTS: Project[] = [
       "Designed and developed a bespoke, high-performance web platform for LUX-Line Auto using React 18, Vite, and Tailwind CSS. The platform features an interactive luxury fleet showcase (Lamborghini, Rolls-Royce, Ferrari, Porsche, Maybach) with real-time vehicle specification cards, dynamic filtering, interactive photo previews, and an instant reservation workflow with direct WhatsApp VIP concierge integration. Micro-interactions powered by Motion (Framer), custom canvas particles, and smooth dark-mode aesthetics deliver a luxury showroom digital experience.",
     impact:
       "Delivers a sub-second page load time via Vite bundling and asset optimization. Interactive fleet showcases increase visitor engagement, while the instant 2-step reservation modal paired with direct WhatsApp VIP Concierge routing converts high-intent luxury rental leads seamlessly across both desktop and mobile devices.",
-    accentColor: "#EAB308",
+    accentColor: "rgb(234, 179, 8)",
     githubUrl: "https://github.com/omar-fathalla/Luxlineauto",
     liveUrl: "https://luxe-lineauto.com/",
     liveTabLabel: "Live Website",
@@ -134,21 +134,21 @@ const PROJECTS: Project[] = [
         packages: "React 18 · TypeScript · Vite · Tailwind CSS 4 · Radix UI",
         detail:
           "Built on React 18 with Vite for instantaneous HMR and sub-second production builds. Radix UI primitives ensure full accessibility across modal dialogs and dropdown menus.",
-        color: "#EAB308",
+        color: "rgb(234, 179, 8)",
       },
       {
         label: "Animation & Effects Engine",
         packages: "Motion (Framer Motion) · HTML5 Canvas Particles · Lucide Icons",
         detail:
           "Smooth scroll-driven animations and canvas particle systems create an immersive luxury ambiance without compromising 60 FPS rendering performance.",
-        color: "#38BDF8",
+        color: "rgb(56, 189, 248)",
       },
       {
         label: "Deployment & CDN",
         packages: "Firebase Hosting / Custom Domain · Edge CDN",
         detail:
           "Deployed on high-speed CDN infrastructure with SSL encryption, custom domain mapping (luxe-lineauto.com), and global edge distribution.",
-        color: "#22C55E",
+        color: "rgb(34, 197, 94)",
       },
     ],
   },
@@ -177,7 +177,7 @@ const PROJECTS: Project[] = [
       "Built delegate_app in Flutter using strict Clean Architecture: a BLoC Presentation layer, a Dartz-powered Domain layer (Either<Failure,T> for typed error handling), and a Firestore + Firebase Auth Data layer with Freezed/JsonSerializable models. Attendance uses mobile_scanner for instant QR check-in/out, geolocator for GPS location verification, and a historical log screen. Delegates authenticate via phone number + mother's name validated directly against Firestore. The companion web dashboard at tashil.sw-point.com gives supervisors a live, browser-based command centre — real-time attendance tables, delegate management, and exportable reports — all powered by the same Firestore backend. Full Arabic ↔ English localisation via flutter_localizations, and dynamic Material You theming via dynamic_color.",
     impact:
       "QR-based check-in cuts manual sign-in time from 3 minutes to under 5 seconds. Real-time Firestore sync gives supervisors live attendance dashboards instead of end-of-day reports. The web dashboard (tashil.sw-point.com) provides supervisors instant browser access with no app install. The injectable GetIt DI container keeps each feature module decoupled — new modules (admin analytics, Google Maps routes) slot in without touching existing code.",
-    accentColor: "#5BA8FF",
+    accentColor: "rgb(91, 168, 255)",
     githubUrl: "https://github.com/omar-fathalla/delegate_app",
     liveUrl: "https://tashil.sw-point.com",
     codeStats: [
@@ -242,14 +242,14 @@ const PROJECTS: Project[] = [
         packages: "flutter_bloc ^9.1.1 · go_router ^17.1.0 · google_fonts",
         detail:
           "BLoC Cubits drive all UI state. go_router handles type-safe deep-linking across Auth, Home, Attendance, Profile, Admin and Settings screens. State classes are Equatable for efficient rebuilds.",
-        color: "#5BA8FF",
+        color: "rgb(91, 168, 255)",
       },
       {
         label: "Domain Layer",
         packages: "dartz ^0.10.1 · equatable ^2.0.8 · freezed_annotation",
         detail:
           "Pure Dart use-cases expose Either<Failure, T> return types — every error path is typed and tested. Entities are plain Freezed value objects with no framework dependency, making them unit-testable in isolation.",
-        color: "#A78BFA",
+        color: "rgb(167, 139, 250)",
       },
       {
         label: "Data Layer",
@@ -257,14 +257,14 @@ const PROJECTS: Project[] = [
           "cloud_firestore ^6.1.2 · firebase_auth ^6.1.4 · firebase_storage · json_serializable",
         detail:
           "Repository implementations map Firestore documents to domain entities via JsonSerializable DTOs. Firestore security rules (16 KB rule set) enforce role-based read/write access per delegate vs. admin role. 95 KB of composite Firestore indexes power real-time queries.",
-        color: "#26C6B0",
+        color: "rgb(38, 198, 176)",
       },
       {
         label: "DI Container",
         packages: "get_it ^9.2.0 · injectable ^2.7.1",
         detail:
           "GetIt service locator with Injectable code generation. Each feature registers its own bloc, use-case, and repository binding — allowing mock injection for unit tests (fake_cloud_firestore, mocktail, bloc_test).",
-        color: "#FB923C",
+        color: "rgb(251, 146, 60)",
       },
     ],
   },
@@ -295,7 +295,7 @@ const PROJECTS: Project[] = [
       "Built a two-tier platform: an Angular 16 web dashboard (drop.sw-point.com) for dispatchers and an accompanying Flutter courier app, both powered by a shared Firestore real-time backend. The Angular dashboard uses RxJS onSnapshot streams to render a live order board — orders progress through a typed status pipeline (Pending → Assigned → In Transit → Delivered) with zero page refresh. The Flutter courier app receives FCM push assignments, broadcasts live GPS coordinates via geolocator, and captures GPS-stamped delivery proof photos uploaded to Firebase Storage. Cloud Functions enforce business logic server-side: auto-assigning the nearest available courier, sending FCM notifications on status transitions, and generating delivery receipts. Role-based Firestore security rules separate dispatcher, courier, and customer access scopes. Full Arabic ↔ English localisation across both web and mobile surfaces.",
     impact:
       "Real-time dispatcher visibility eliminates status-check phone calls entirely — order positions update on the live board within 200 ms of a courier action. GPS-stamped proof-of-delivery photos in Firebase Storage reduce delivery disputes to zero verifiable cases. The Cloud Functions auto-assignment engine cuts average dispatch time from 4+ minutes (manual WhatsApp coordination) to under 30 seconds. The Firestore backend scales horizontally with no infrastructure changes — the same architecture handles 10 concurrent couriers or 1,000.",
-    accentColor: "#26C6B0",
+    accentColor: "rgb(38, 198, 176)",
     githubUrl: "https://github.com/Sw-Point/Drop-delivery-anguler-friebase-",
     liveUrl: "https://drop.sw-point.com",
     liveTabLabel: "Live Platform",
@@ -369,28 +369,28 @@ const PROJECTS: Project[] = [
         packages: "Angular 16 · TypeScript · Angular Material · RxJS · @angular/fire · Google Maps JS SDK",
         detail:
           "The dispatcher-facing SPA is built on Angular 16 standalone components with Angular Material for the design system. RxJS collectionData and docData observables from @angular/fire stream Firestore changes directly into component templates via async pipe — no extra state management library needed. The order board, courier map, and analytics views are lazily loaded feature modules. Firebase Auth guards route access by dispatcher vs. admin role.",
-        color: "#26C6B0",
+        color: "rgb(38, 198, 176)",
       },
       {
         label: "Flutter Courier App",
         packages: "flutter_bloc ^9 · google_maps_flutter · geolocator · firebase_messaging · image_picker · firebase_storage",
         detail:
           "The courier-facing mobile app uses BLoC for order lifecycle state (idle → assigned → in-transit → delivered). geolocator streams GPS coordinates to Firestore on a 10-second interval while an order is active. firebase_messaging handles foreground and background FCM assignment notifications. image_picker + firebase_storage power the proof-of-delivery photo flow. Full Arabic localisation via flutter_localizations.",
-        color: "#5BA8FF",
+        color: "rgb(91, 168, 255)",
       },
       {
         label: "Firebase Backend",
         packages: "cloud_firestore · firebase_auth · Cloud Functions (Node.js 20) · firebase_storage · FCM",
         detail:
           "Firestore is the single source of truth for orders, couriers, and delivery records. Security rules enforce role-based read/write separation — couriers can only write to their own location document and their assigned order. Cloud Functions (Node.js 20) implement the auto-assignment algorithm, delivery receipt generation, and FCM notification dispatch on every status transition.",
-        color: "#A78BFA",
+        color: "rgb(167, 139, 250)",
       },
       {
         label: "Deployment & Hosting",
         packages: "Firebase Hosting · GitHub CI/CD · CDN edge delivery · Firebase App Check",
         detail:
           "The Angular app is built to static assets and deployed to Firebase Hosting — global CDN edge delivery ensures sub-100 ms TTFB for UAE visitors. GitHub Actions CI/CD runs ng build, lint, and firebase deploy on every push to main. Firebase App Check is enabled on Firestore and Storage to block unauthorised API access from non-app clients.",
-        color: "#FB923C",
+        color: "rgb(251, 146, 60)",
       },
     ],
   },
@@ -418,7 +418,7 @@ const PROJECTS: Project[] = [
       "Built a conversion-focused web platform in Next.js 14 App Router, deployed on Firebase App Hosting (europe-west4 edge). The architecture is built on SEO-first SSG/ISR pages for each service category — house removals, office relocations, man & van, and storage solutions — ensuring organic discovery from day one. Firebase Firestore powers a real-time quote-request pipeline: form submissions are instantly captured and routed to an admin notification flow. Tailwind CSS with a bespoke design system delivers a consistent, accessible UI across all breakpoints, and Core Web Vitals optimisation is baked into every page.",
     impact:
       "Organic search visibility established within 60 days via SSG-optimised service pages and structured data markup. The streamlined quote flow reduces friction from 5 form steps to 3, measurably boosting completion rates. Firebase App Hosting delivers sub-100 ms TTFB from edge nodes, ensuring a fast first impression for UK visitors. The Firestore-backed lead pipeline gives the business owner real-time visibility into every incoming quote request with zero CRM subscription cost.",
-    accentColor: "#A78BFA",
+    accentColor: "rgb(167, 139, 250)",
     githubUrl: "https://github.com/Sw-Point/removals_and_transport",
     liveUrl: "https://removals-transport-main--removals-transport.europe-west4.hosted.app/",
     liveTabLabel: "Live Website",
@@ -452,28 +452,28 @@ const PROJECTS: Project[] = [
         packages: "Next.js 14 App Router · React 18 · Tailwind CSS · TypeScript",
         detail:
           "Server Components handle all SEO-critical pages (Homepage, Services, Coverage). Client Components are scoped to interactive elements: the quote form, availability calendar, and testimonial carousel. next/image handles responsive asset optimisation at build time, keeping LCP consistently under 1.8 s.",
-        color: "#A78BFA",
+        color: "rgb(167, 139, 250)",
       },
       {
         label: "Data Fetching & Rendering",
         packages: "generateStaticParams · revalidate ISR · Next.js Server Actions",
         detail:
           "Service pages are statically generated at build time with structured data injected into the HTML. Pricing and availability pages use ISR with a 60-second revalidation window, ensuring quote accuracy without sacrificing load speed. Server Actions handle form submissions directly — no API route boilerplate, no client-side fetch waterfalls.",
-        color: "#5BA8FF",
+        color: "rgb(91, 168, 255)",
       },
       {
         label: "Backend & Data Layer",
         packages: "firebase/firestore · firebase/auth · Firebase Cloud Messaging",
         detail:
           "Firestore stores quote requests, contact leads, testimonials, and booking slots. Security rules enforce public-read on approved testimonials and service content, while write access to leads requires an authenticated admin session. Cloud Messaging delivers instant push notifications to the business owner on every new quote submission.",
-        color: "#26C6B0",
+        color: "rgb(38, 198, 176)",
       },
       {
         label: "Deployment & Edge",
         packages: "Firebase App Hosting · europe-west4 · GitHub CI/CD",
         detail:
           "Firebase App Hosting (europe-west4) hosts the Next.js app with automatic scaling and CDN edge delivery. Every push to main triggers the CI/CD pipeline — build, lint, deploy — completing in under 90 seconds. Preview deployments are auto-generated for every open pull request, enabling stakeholder review before merge.",
-        color: "#FB923C",
+        color: "rgb(251, 146, 60)",
       },
     ],
     dashboardFeatures: [
@@ -541,7 +541,7 @@ const PROJECTS: Project[] = [
       "Built a purpose-designed Flutter ERP app for Chapeau's sales representatives using Clean Architecture and BLoC state management. The app gives each rep a full field toolkit: a customer directory with visit history and credit status pulled live from Firestore, a product catalogue with real-time inventory figures, a multi-line order capture flow with discount and quantity controls, and a GPS-stamped visit log for route accountability. The Figma-prototyped design system (center-affix-48483552.figma.site) drove every screen specification, ensuring the final build matched brand standards pixel-perfectly. A shared Firestore backend synchronises all rep activity to the management layer in real time — orders, visits, and stock movements are visible to supervisors the instant a rep submits them in the field.",
     impact:
       "Order capture time drops from 12+ minutes (paper form + manual data entry) to under 2 minutes per order in the app. Real-time Firestore sync eliminates multi-day reporting lag — managers see submitted orders and visit logs within seconds of field submission. The customer credit and balance view prevents reps from taking orders for overdue accounts, reducing bad debt exposure. Clean Architecture and injectable DI keep each ERP module (Orders, Customers, Products, Visits) independently testable and extensible as Chapeau's product range grows.",
-    accentColor: "#FB923C",
+    accentColor: "rgb(251, 146, 60)",
     githubUrl: "https://github.com/omar-fathalla/Erpsystemforsalesrepresentatives",
     liveUrl: "https://center-affix-48483552.figma.site",
     liveTabLabel: "Live Prototype",
@@ -613,28 +613,28 @@ const PROJECTS: Project[] = [
         packages: "flutter_bloc · go_router · google_fonts · Plus Jakarta Sans",
         detail:
           "BLoC Cubits drive all screen state across Orders, Customers, Products, Visits, and Auth modules. go_router handles type-safe navigation with role-based route guards (rep vs. manager). The Figma prototype drove pixel-perfect widget specifications, ensuring the live app matches design intent on both iOS and Android.",
-        color: "#FB923C",
+        color: "rgb(251, 146, 60)",
       },
       {
         label: "Domain Layer",
         packages: "dartz · equatable · freezed_annotation",
         detail:
           "Pure Dart use-cases expose Either<Failure, T> return types for every business operation — SubmitOrder, FetchCustomers, LogVisit, GetInventory. Freezed value objects model all domain entities with deep equality and immutability baked in. Zero framework dependency in this layer keeps unit tests fast and isolated.",
-        color: "#5BA8FF",
+        color: "rgb(91, 168, 255)",
       },
       {
         label: "Data Layer",
         packages: "cloud_firestore · firebase_auth · geolocator · json_serializable",
         detail:
           "Repository implementations map Firestore collections (orders, customers, products, visits) to domain entities via JsonSerializable DTOs. Firestore security rules enforce territory-scoped read access per rep and admin-only write access to product and customer master data. The local Firestore cache enables offline order capture when field connectivity is poor.",
-        color: "#26C6B0",
+        color: "rgb(38, 198, 176)",
       },
       {
         label: "DI & Infrastructure",
         packages: "get_it · injectable · connectivity_plus · share_plus",
         detail:
           "GetIt + Injectable registers all blocs, use-cases, and repositories with code-generated bindings. Each ERP module (Orders, Customers, Products, Visits) has its own injectable module — enabling isolated mock injection for unit and integration tests. connectivity_plus detects signal loss and switches the UI to offline mode with a non-blocking banner.",
-        color: "#A78BFA",
+        color: "rgb(167, 139, 250)",
       },
     ],
   },
@@ -686,12 +686,12 @@ function ProjectCard({ project, index, onExpand }: { project: Project; index: nu
           <span className="md-chip" style={{ height: 24, paddingInline: 8 }}>{project.category}</span>
           {project.liveUrl && (
             <span className="md-chip" style={{ height: 24, paddingInline: 8, background: "var(--md-sys-color-tertiary-container)", color: "var(--md-sys-color-on-tertiary-container)", borderColor: "transparent" }}>
-              <Globe size={14} /> Live
+              <Globe size={14} /> <span>Live</span>
             </span>
           )}
           {project.architecture && (
             <span className="md-chip" style={{ height: 24, paddingInline: 8, background: "var(--md-sys-color-secondary-container)", color: "var(--md-sys-color-on-secondary-container)", borderColor: "transparent" }}>
-              <Layers size={14} /> {project.id === "uk-transport" ? "App Router" : project.id === "emirates" ? "Angular + Flutter" : "Clean Arch"}
+              <Layers size={14} /> <span>{project.id === "uk-transport" ? "App Router" : project.id === "emirates" ? "Angular + Flutter" : "Clean Arch"}</span>
             </span>
           )}
         </div>
@@ -771,8 +771,8 @@ function ProjectModal({ project, open, onClose }: { project: Project; open: bool
           <p className="text-body-medium text-on-surface-variant">{project.subtitle}</p>
           {(project.liveUrl || project.githubUrl) && (
             <div className="flex flex-wrap gap-2 pt-1">
-              {project.liveUrl && <a href={project.liveUrl} target="_blank" rel="noopener noreferrer" className="md-btn md-btn-tonal has-icon"><Globe /> Live Demo</a>}
-              {project.githubUrl && <a href={project.githubUrl} target="_blank" rel="noopener noreferrer" className="md-btn md-btn-outlined has-icon"><ExternalLink /> Repo</a>}
+              {project.liveUrl && <a href={project.liveUrl} target="_blank" rel="noopener noreferrer" className="md-btn md-btn-tonal has-icon"><Globe /> <span>Live Demo</span></a>}
+              {project.githubUrl && <a href={project.githubUrl} target="_blank" rel="noopener noreferrer" className="md-btn md-btn-outlined has-icon"><ExternalLink /> <span>Repo</span></a>}
             </div>
           )}
         </div>
@@ -781,7 +781,7 @@ function ProjectModal({ project, open, onClose }: { project: Project; open: bool
           <div role="tablist" aria-label="Case study sections" onKeyDown={onRovingKeyDown} className="md-tabs mt-4 overflow-x-auto shrink-0" style={{ justifyContent: "flex-start" }}>
             {tabs.map((tab) => (
               <button key={tab.id} role="tab" aria-selected={activeTab === tab.id} tabIndex={activeTab === tab.id ? 0 : -1} onClick={() => setActiveTab(tab.id)} className="md-tab" style={{ flex: "0 0 auto", paddingInline: 16 }}>
-                <span className="md-tab-label">{tab.icon} {tab.label}</span>
+                <span className="md-tab-label">{tab.icon}<span>{tab.label}</span></span>
               </button>
             ))}
           </div>
@@ -867,7 +867,7 @@ function ProjectModal({ project, open, onClose }: { project: Project; open: bool
                 <div className="flex flex-col gap-1 min-w-0">
                   <div className="flex items-center gap-2 flex-wrap">
                     <span className="text-title-small text-on-surface">{project.liveLabel ?? "Supervisor Web Dashboard"}</span>
-                    <span className="md-chip" style={{ height: 24, paddingInline: 8, background: "var(--md-sys-color-tertiary-container)", color: "var(--md-sys-color-on-tertiary-container)", borderColor: "transparent" }}><Globe size={14} /> Live</span>
+                    <span className="md-chip" style={{ height: 24, paddingInline: 8, background: "var(--md-sys-color-tertiary-container)", color: "var(--md-sys-color-on-tertiary-container)", borderColor: "transparent" }}><Globe size={14} /> <span>Live</span></span>
                   </div>
                   <a href={project.liveUrl} target="_blank" rel="noopener noreferrer" className="text-body-medium text-primary hover:underline break-all">{project.liveDomain ?? "tashil.sw-point.com"}</a>
                   <p className="text-body-small text-on-surface-variant">{project.liveDescription ?? "The companion admin portal shares the same Firestore backend as the Flutter mobile app — supervisors get a full browser-based command centre with no app install required."}</p>
@@ -886,7 +886,7 @@ function ProjectModal({ project, open, onClose }: { project: Project; open: bool
               </ul>
               {project.liveUrl && (
                 <a href={project.liveUrl} target="_blank" rel="noopener noreferrer" className="md-btn md-btn-filled has-icon self-start" style={{ height: "auto", minHeight: 40, whiteSpace: "normal", paddingBlock: 8 }}>
-                  <Globe /> {project.liveTabLabel ? `Open ${project.liveTabLabel}` : "Open Live Dashboard"} — {project.liveDomain ?? "tashil.sw-point.com"}
+                  <Globe /> <span>{`${project.liveTabLabel ? `Open ${project.liveTabLabel}` : "Open Live Dashboard"} — ${project.liveDomain ?? "tashil.sw-point.com"}`}</span>
                 </a>
               )}
             </div>

@@ -2,14 +2,14 @@ import { useEffect, type ReactNode } from "react";
 import { ExternalLink, Globe } from "lucide-react";
 
 const TASHIL = {
-  deep: "#21005D",
-  primary: "#4F378B",
-  container: "#EADDFF",
-  surface: "#FEF7FF",
-  onSurface: "#1D1B20",
-  onSurfaceVariant: "#49454F",
-  outline: "#CAC4D0",
-  card: "#FFFFFF",
+  deep: "rgb(33, 0, 93)",
+  primary: "rgb(79, 55, 139)",
+  container: "rgb(234, 221, 255)",
+  surface: "rgb(254, 247, 255)",
+  onSurface: "rgb(29, 27, 32)",
+  onSurfaceVariant: "rgb(73, 69, 79)",
+  outline: "rgb(202, 196, 208)",
+  card: "rgb(255, 255, 255)",
 } as const;
 
 type LinkKind = "website" | "play" | "appstore" | "youtube" | "facebook" | "linkedin";
@@ -151,8 +151,8 @@ export function LinksPage() {
         minHeight: "100dvh",
         background: TASHIL.surface,
         color: TASHIL.onSurface,
-        fontFamily: '"Cairo", "Noto Sans Arabic", sans-serif',
-        letterSpacing: 0,
+        fontFamily: 'Cairo, "Noto Sans Arabic", sans-serif',
+        letterSpacing: "0px",
       }}
     >
       <style>{`
@@ -166,8 +166,8 @@ export function LinksPage() {
       `}</style>
       <header
         style={{
-          background: `linear-gradient(180deg, ${TASHIL.deep} 0%, ${TASHIL.primary} 100%)`,
-          color: "#FFFFFF",
+          background: `linear-gradient(${TASHIL.deep} 0%, ${TASHIL.primary} 100%)`,
+          color: "rgb(255, 255, 255)",
           padding: "max(28px, env(safe-area-inset-top)) 20px 36px",
           textAlign: "center",
         }}
@@ -177,21 +177,22 @@ export function LinksPage() {
           alt="شعار تسهيل"
           width={112}
           height={112}
+          suppressHydrationWarning
           style={{
-            width: 112,
-            height: 112,
-            borderRadius: 28,
+            width: "112px",
+            height: "112px",
+            borderRadius: "28px",
             display: "block",
-            margin: "0 auto 16px",
-            boxShadow: "0 10px 28px rgb(0 0 0 / 0.28)",
+            margin: "0px auto 16px",
+            boxShadow: "rgba(0, 0, 0, 0.28) 0px 10px 28px",
             background: TASHIL.container,
           }}
         />
-        <p style={{ margin: 0, fontSize: 14, fontWeight: 600, opacity: 0.86 }}>تسهيل للموظفين</p>
-        <h1 style={{ margin: "8px 0 0", fontSize: 28, lineHeight: 1.35, fontWeight: 700 }}>
+        <p style={{ margin: "0px", fontSize: "14px", fontWeight: 600, opacity: 0.86 }}>تسهيل للموظفين</p>
+        <h1 style={{ margin: "8px 0px 0px", fontSize: "28px", lineHeight: 1.35, fontWeight: 700 }}>
           روابط تسهيل
         </h1>
-        <p style={{ margin: "10px auto 0", maxWidth: 320, fontSize: 15, lineHeight: 1.7, opacity: 0.9 }}>
+        <p style={{ margin: "10px auto 0px", maxWidth: "320px", fontSize: "15px", lineHeight: 1.7, opacity: 0.9 }}>
           حضور وانصراف ومتابعة فرق الميدان من تطبيق واحد.
         </p>
       </header>
@@ -200,13 +201,13 @@ export function LinksPage() {
         id="main"
         style={{
           width: "100%",
-          maxWidth: 440,
-          margin: "0 auto",
+          maxWidth: "440px",
+          margin: "0px auto",
           padding: "20px 16px max(28px, env(safe-area-inset-bottom))",
         }}
       >
         <nav aria-label="روابط تسهيل">
-          <ul style={{ listStyle: "none", margin: 0, padding: 0, display: "grid", gap: 12 }}>
+          <ul style={{ listStyle: "none", margin: "0px", padding: "0px", display: "grid", gap: "12px" }}>
             {BIO_LINKS.map((item) => (
               <li key={item.kind}>
                 <a
@@ -217,23 +218,23 @@ export function LinksPage() {
                   style={{
                     display: "flex",
                     alignItems: "center",
-                    gap: 14,
-                    minHeight: 72,
+                    gap: "14px",
+                    minHeight: "72px",
                     padding: "12px 14px",
-                    borderRadius: 16,
+                    borderRadius: "16px",
                     background: TASHIL.card,
                     color: TASHIL.onSurface,
                     textDecoration: "none",
                     border: `1px solid ${TASHIL.outline}`,
-                    boxShadow: "0 1px 2px rgb(33 0 93 / 0.06)",
+                    boxShadow: "rgba(33, 0, 93, 0.06) 0px 1px 2px",
                   }}
                 >
                   <span
                     aria-hidden="true"
                     style={{
-                      width: 48,
-                      height: 48,
-                      borderRadius: 14,
+                      width: "48px",
+                      height: "48px",
+                      borderRadius: "14px",
                       display: "grid",
                       placeItems: "center",
                       background: TASHIL.container,
@@ -243,11 +244,11 @@ export function LinksPage() {
                   >
                     {iconFor(item.kind)}
                   </span>
-                  <span style={{ flex: 1, minWidth: 0, textAlign: "right" }}>
-                    <span style={{ display: "block", fontSize: 16, fontWeight: 700, lineHeight: 1.45 }}>
+                  <span style={{ flex: "1 1 0%", minWidth: "0px", textAlign: "right" }}>
+                    <span style={{ display: "block", fontSize: "16px", fontWeight: 700, lineHeight: 1.45 }}>
                       {item.label}
                     </span>
-                    <span style={{ display: "block", marginTop: 2, fontSize: 13, color: TASHIL.onSurfaceVariant }}>
+                    <span style={{ display: "block", marginTop: "2px", fontSize: "13px", color: TASHIL.onSurfaceVariant }}>
                       {item.hint}
                     </span>
                   </span>
@@ -260,9 +261,9 @@ export function LinksPage() {
 
         <p
           style={{
-            margin: "24px 0 0",
+            margin: "24px 0px 0px",
             textAlign: "center",
-            fontSize: 14,
+            fontSize: "14px",
             color: TASHIL.onSurfaceVariant,
           }}
         >
