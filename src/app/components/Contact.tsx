@@ -260,9 +260,13 @@ export function Contact({ onOpenLegal }: Readonly<ContactProps>) {
               <h3 className="text-title-small text-on-surface">Platform & Solutions</h3>
               <nav aria-label="Footer platform links" className="flex flex-col -ml-3">
                 {[
-                  { label: "Studio Works", href: "/works" },
-                  { label: "Studio Services", href: "/works#services" },
-                  { label: "Engineering Process", href: "/works#process" },
+                  { label: "Studio Works", href: "/works/" },
+                  { label: "Studio Services", href: "/works/#services" },
+                  { label: "Engineering Process", href: "/works/#process" },
+                  { label: "Tashil", href: "/en/tashil/" },
+                  { label: "Tashil Gift", href: "/en/tashil-gift/" },
+                  { label: "Tashil Data Sharing", href: "/en/tashil-data-sharing/" },
+                  { label: "منتجات بالعربية", href: "/ar/" },
                   { label: "Subscriptions", href: "#subscriptions" },
                   { label: "Contact Us", href: "#contact" },
                 ].map((item) => (
@@ -271,7 +275,7 @@ export function Contact({ onOpenLegal }: Readonly<ContactProps>) {
               </nav>
             </div>
             <div className="lg:col-span-5 flex flex-col gap-3">
-              <h3 className="flex items-center gap-2 text-title-small text-on-surface"><ShieldCheck size={18} className="text-primary" /> Legal & Compliance Policies</h3>
+              <h3 className="flex items-center gap-2 text-title-small text-on-surface"><ShieldCheck size={18} className="text-primary" /> <span>Legal & Compliance Policies</span></h3>
               <p className="text-body-small text-on-surface-variant">Fully transparent commercial and operational terms for merchant account and payment approval:</p>
               <div className="flex flex-wrap gap-2">
                 {LEGAL.map((l) =>

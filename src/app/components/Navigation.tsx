@@ -14,6 +14,7 @@ interface NavigationProps {
 
 const NAV_LINKS: { label: string; href: string; legalTab?: string; icon: typeof Package }[] = [
   { label: "Products", href: "#products", icon: Package },
+  { label: "Product pages", href: "/en/", icon: Package },
   { label: "Tashil Demo", href: "/demo", icon: PlayCircle },
   { label: "Studio", href: "/works", icon: Briefcase },
   { label: "Subscriptions", href: "#subscriptions", icon: Repeat },

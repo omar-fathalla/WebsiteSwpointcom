@@ -35,10 +35,10 @@ export function PrivacyPage() {
       <div className="md-container max-w-4xl">
         <div className="no-print mb-6 flex flex-wrap items-center justify-between gap-3">
           <Link to="/" className="md-btn md-btn-text has-icon -ml-3">
-            <ArrowLeft /> Back to home
+            <ArrowLeft /> <span>Back to home</span>
           </Link>
           <span className="md-chip selected">
-            <ShieldCheck /> Official Privacy Policy
+            <ShieldCheck /> <span>Official Privacy Policy</span>
           </span>
         </div>
 

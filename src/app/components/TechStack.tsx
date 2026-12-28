@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from "react";
 import { motion, useReducedMotion } from "motion/react";
+import { shouldSkipEnterMotion } from "../seo/hydrate";
 import { Smartphone, Globe, Database, Layers, ChevronRight, Check } from "lucide-react";
 import { SectionHeader } from "../md3/Logo";
 import { enter, tEnter } from "../md3/motion";
@@ -83,6 +84,7 @@ export function TechStack() {
   const [activeService, setActiveService] = useState<string>("mobile");
   const active = SERVICES.find((s) => s.id === activeService)!;
   const reduced = useReducedMotion();
+  const skipEnter = shouldSkipEnterMotion(reduced);
 
   return (
     <section id="services" aria-label="Switch Point capabilities and tech stack" className="md-section bg-surface-container-low">
@@ -110,7 +112,7 @@ export function TechStack() {
             })}
           </div>
 
-          <motion.div key={active.id} id="service-panel" role="tabpanel" tabIndex={0} aria-label={active.title} initial={{ opacity: 0 }} animate={{ opacity: 1, transition: tEnter }}
+          <motion.div key={active.id} id="service-panel" role="tabpanel" tabIndex={0} aria-label={active.title} initial={skipEnter ? { opacity: 1 } : { opacity: 0 }} animate={{ opacity: 1, transition: tEnter }}
             className="md-card md-card-outlined p-6 md:p-8 flex flex-col gap-6 min-w-0 bg-surface">
             <div className="flex items-start gap-4">
               <span className="w-14 h-14 grid place-items-center rounded-[16px] bg-primary-container text-on-primary-container shrink-0 [&_svg]:w-6 [&_svg]:h-6">{active.icon}</span>

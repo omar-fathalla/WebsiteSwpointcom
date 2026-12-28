@@ -29,8 +29,13 @@ jobs:
       - name: Install dependencies
         run: npm install
 
+      - name: Typecheck
+        run: npm run typecheck
+
       - name: Build
         run: npm run build
+        env:
+          CHROME_PATH: /usr/bin/google-chrome
 
       - name: Copy SEO files to dist
         run: |

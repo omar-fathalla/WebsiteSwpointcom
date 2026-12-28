@@ -6,6 +6,7 @@ import { enter, tEnter, tExit } from "../md3/motion";
 import { onRovingKeyDown } from "../md3/a11y";
 import { Check, Minus, Plus, Repeat, ShoppingCart, ArrowRight } from "lucide-react";
 import { formatEGP, round2, useCart, type CartProductId } from "../context/CartContext";
+import { shouldSkipEnterMotion } from "../seo/hydrate";
 
 
 interface SubPlan {
@@ -87,13 +88,13 @@ function PlanCard({ plan }: { plan: SubPlan }) {
         <div className="mt-6 flex items-baseline gap-2 flex-wrap">
           <span className="text-display-medium text-on-surface">{plan.unitPrice.toLocaleString("en-EG", { maximumFractionDigits: 2 })}</span>
           <span className="text-title-medium" style={{ color: tone.fg }}>EGP</span>
-          <span className="text-body-medium text-on-surface-variant">/ {plan.id === "data" ? "" : `${plan.unit?.en} `}month</span>
+          <span className="text-body-medium text-on-surface-variant">{`/ ${plan.id === "data" ? "" : `${plan.unit?.en} `}month`}</span>
         </div>
         <p className="text-body-small text-on-surface-variant mt-1" dir="rtl">
           {plan.id === "data" ? `${plan.unitPrice.toLocaleString("ar-EG")} جنيه شهرياً — سعر ثابت` : `${plan.unitPrice.toLocaleString("ar-EG")} جنيه / ${plan.unit?.ar} / شهرياً`}
         </p>
         <ul className="mt-6 space-y-3">
-          {plan.features.map((f) => <li key={f} className="flex items-start gap-3 text-body-medium text-on-surface-variant"><Check size={20} className="shrink-0" style={{ color: tone.fg }} />{f}</li>)}
+          {plan.features.map((f) => <li key={f} className="flex items-start gap-3 text-body-medium text-on-surface-variant"><Check size={20} className="shrink-0" style={{ color: tone.fg }} /><span>{f}</span></li>)}
         </ul>
       </div>
 
@@ -103,12 +104,12 @@ function PlanCard({ plan }: { plan: SubPlan }) {
           <div className="mt-6">
             <div className="md-field">
               <input id={`qty-${plan.id}`} type="number" min={1} inputMode="numeric" value={qty} onChange={(e) => setQ(Number(e.target.value))} placeholder=" "
-                className="text-center [appearance:textfield]" style={{ paddingInline: 56 }} />
-              <label htmlFor={`qty-${plan.id}`}>Number of {plan.unit.plural}</label>
+                className="text-center [appearance:textfield]" style={{ paddingInline: "56px" }} />
+              <label htmlFor={`qty-${plan.id}`}>{`Number of ${plan.unit.plural}`}</label>
               <button type="button" aria-label={`Fewer ${plan.unit.plural}`} onClick={() => setQ(qty - 1)} className="md-icon-btn absolute left-1 top-1/2 -translate-y-1/2"><Minus /></button>
               <button type="button" aria-label={`More ${plan.unit.plural}`} onClick={() => setQ(qty + 1)} className="md-icon-btn absolute right-1 top-1/2 -translate-y-1/2"><Plus /></button>
             </div>
-            <p className="md-supporting" dir="rtl">عدد {plan.unit.ar === "فرع" ? "الفروع" : plan.unit.ar === "موظف" ? "الموظفين" : "الاشتراكات"}</p>
+            <p className="md-supporting" dir="rtl">{`عدد ${plan.unit.ar === "فرع" ? "الفروع" : plan.unit.ar === "موظف" ? "الموظفين" : "الاشتراكات"}`}</p>
           </div>
         ) : (
           <p className="mt-4 text-body-medium text-on-surface-variant">One flat monthly price for your company tenant — no per-user fees.</p>
@@ -123,10 +124,10 @@ function PlanCard({ plan }: { plan: SubPlan }) {
             <span className="text-headline-medium text-on-surface" aria-live="polite">{formatEGP(total)}</span>
           </div>
           <button onClick={add} className="mt-5 w-full md-btn md-btn-filled has-icon">
-            <ShoppingCart /> {inCart ? "Update cart" : "Add to cart"} · Subscribe
+            <ShoppingCart /> <span>{`${inCart ? "Update cart" : "Add to cart"} · Subscribe`}</span>
           </button>
           <a href="#contact" className="mt-2 w-full md-btn md-btn-text trailing-icon">
-            Questions first? Talk to us <ArrowRight />
+            <span>Questions first? Talk to us</span> <ArrowRight />
           </a>
         </div>
       </div>
@@ -137,6 +138,7 @@ function PlanCard({ plan }: { plan: SubPlan }) {
 export function SubscriptionServices() {
   const [active, setActive] = useState<CartProductId>(() => "tashil");
   const reduced = useReducedMotion();
+  const skipEnter = shouldSkipEnterMotion(reduced);
   // Product section's "Subscribe" button selects the matching plan.
   useEffect(() => {
     const h = (e: Event) => setActive((e as CustomEvent<CartProductId>).detail);
@@ -164,7 +166,7 @@ export function SubscriptionServices() {
         </div>
 
         <AnimatePresence mode="wait">
-          <motion.div key={plan.id} initial={{ opacity: 0, y: reduced ? 0 : 16 }} animate={{ opacity: 1, y: 0, transition: tEnter }} exit={{ opacity: 0, transition: tExit }}>
+          <motion.div key={plan.id} initial={skipEnter ? { opacity: 1 } : { opacity: 0, y: reduced ? 0 : 16 }} animate={{ opacity: 1, y: 0, transition: tEnter }} exit={{ opacity: 0, transition: tExit }}>
             <PlanCard plan={plan} />
           </motion.div>
         </AnimatePresence>

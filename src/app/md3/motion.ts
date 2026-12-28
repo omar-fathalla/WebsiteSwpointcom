@@ -1,3 +1,5 @@
+import { shouldSkipEnterMotion } from "../seo/hydrate";
+
 /** M3 motion tokens (material-web v0_192) mapped for the `motion` library. */
 export const md = {
   ease: {
@@ -16,6 +18,10 @@ const e = (x: readonly number[]) => x as unknown as Ease;
 
 /** Section/element enter: emphasized-decelerate, long2. Opacity only when reduced motion is on. */
 export function enter(reduced: boolean | null, delay = 0) {
+  if (shouldSkipEnterMotion(reduced) && typeof document !== "undefined" && document.getElementById("root")?.childNodes.length) {
+    // Match the reduced-motion pre-render snapshot: opacity only, no transform.
+    return { initial: { opacity: 1 }, animate: { opacity: 1 } };
+  }
   return reduced
     ? { initial: { opacity: 0 }, whileInView: { opacity: 1 }, viewport: { once: true }, transition: { duration: md.dur.short4, delay } }
     : {

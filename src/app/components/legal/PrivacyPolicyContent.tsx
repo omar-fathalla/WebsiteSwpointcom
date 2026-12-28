@@ -110,18 +110,27 @@ const LINK_OR_EMAIL_RE = /(https?:\/\/[^\s]+|[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[
 function renderLinks(text: string, keyPrefix: string): ReactNode[] {
   const nodes: ReactNode[] = [];
   let lastIndex = 0;
+  let pendingText = "";
+
+  const flushText = (key: string) => {
+    if (!pendingText) return;
+    nodes.push(<Fragment key={key}>{pendingText}</Fragment>);
+    pendingText = "";
+  };
 
   for (const match of text.matchAll(LINK_OR_EMAIL_RE)) {
     const rawMatch = match[0];
     const start = match.index ?? 0;
 
     if (start > lastIndex) {
-      nodes.push(<Fragment key={`${keyPrefix}-t-${lastIndex}`}>{text.slice(lastIndex, start)}</Fragment>);
+      pendingText += text.slice(lastIndex, start);
     }
 
     const trailingMatch = /[.,;:)\u060C\u061B]+$/.exec(rawMatch);
     const trailing = trailingMatch ? trailingMatch[0] : "";
     const cleanTarget = trailing ? rawMatch.slice(0, -trailing.length) : rawMatch;
+
+    flushText(`${keyPrefix}-t-${start}`);
 
     if (cleanTarget.startsWith("http://") || cleanTarget.startsWith("https://")) {
       nodes.push(
@@ -149,16 +158,14 @@ function renderLinks(text: string, keyPrefix: string): ReactNode[] {
       );
     }
 
-    if (trailing) {
-      nodes.push(<Fragment key={`${keyPrefix}-p-${start}`}>{trailing}</Fragment>);
-    }
-
+    // Keep trailing punctuation in the following text node so the browser cannot
+    // merge "." + " Significant changes..." into one node that React did not render.
+    pendingText += trailing;
     lastIndex = start + rawMatch.length;
   }
 
-  if (lastIndex < text.length) {
-    nodes.push(<Fragment key={`${keyPrefix}-end`}>{text.slice(lastIndex)}</Fragment>);
-  }
+  pendingText += text.slice(lastIndex);
+  flushText(`${keyPrefix}-end`);
 
   return nodes;
 }

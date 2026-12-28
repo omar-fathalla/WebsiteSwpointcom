@@ -11,13 +11,16 @@ import { CheckoutModal } from "./components/cart/CheckoutModal";
 import { PaymentResult } from "./components/cart/PaymentResult";
 import { Contact } from "./components/Contact";
 import { trackSpaPageView } from "./analytics/tracking";
+import { applyPublicRouteSeo } from "./seo/applySeo";
+import { WorksPage } from "./pages/WorksPage";
+import { DemoPage } from "./pages/DemoPage";
+import { PrivacyPage } from "./pages/PrivacyPage";
+import { LinksPage } from "./pages/LinksPage";
+import { LocaleHubPage } from "./pages/LocaleHubPage";
+import { ProductLandingPage } from "./pages/ProductLandingPage";
 import { useEffect, useState, useCallback, useRef, lazy, Suspense } from "react";
 
-// Code-split: /works, /demo, /privacy and the legal dialog are not needed for first paint of the homepage.
-const WorksPage = lazy(() => import("./pages/WorksPage").then((m) => ({ default: m.WorksPage })));
-const DemoPage = lazy(() => import("./pages/DemoPage").then((m) => ({ default: m.DemoPage })));
-const PrivacyPage = lazy(() => import("./pages/PrivacyPage").then((m) => ({ default: m.PrivacyPage })));
-const LinksPage = lazy(() => import("./pages/LinksPage").then((m) => ({ default: m.LinksPage })));
+// Legal dialog stays code-split; prerendered routes are imported eagerly so hydration matches static HTML.
 const LegalModal = lazy(() => import("./components/legal/LegalModal").then((m) => ({ default: m.LegalModal })));
  
 // ─── SEO Constants ───────────────────────────────────────────────────────────
@@ -332,7 +335,7 @@ const breadcrumbSchema = {
   itemListElement: [
     { "@type": "ListItem", position: 1, name: "Home", item: `${SITE_CONFIG.url}/` },
     { "@type": "ListItem", position: 2, name: "Products & Subscriptions", item: `${SITE_CONFIG.url}/#products` },
-    { "@type": "ListItem", position: 3, name: "Studio Works", item: `${SITE_CONFIG.url}/works` },
+    { "@type": "ListItem", position: 3, name: "Studio Works", item: `${SITE_CONFIG.url}/works/` },
     {
       "@type": "ListItem",
       position: 4,
@@ -396,81 +399,29 @@ export default function App() {
       setMeta("twitter:site", SITE_CONFIG.social.twitter);
     }
  
-    // Structured Data
-    setJsonLd("ld-organization", organizationSchema);
-    setJsonLd("ld-website", websiteSchema);
-    setJsonLd("ld-service", serviceSchema);
-    setJsonLd("ld-portfolio", portfolioSchema);
-    setJsonLd("ld-faq", faqSchema);
-    setJsonLd("ld-breadcrumb", breadcrumbSchema);
+    // Structured Data — keep homepage/studio schema off the new product landing pages.
+    const path = window.location.pathname.replace(/\/$/, "") || "/";
+    const isLocaleRoute = path === "/ar" || path === "/en" || path.startsWith("/ar/") || path.startsWith("/en/");
+    if (!isLocaleRoute) {
+      setJsonLd("ld-organization", organizationSchema);
+      setJsonLd("ld-website", websiteSchema);
+      setJsonLd("ld-service", serviceSchema);
+      setJsonLd("ld-portfolio", portfolioSchema);
+      setJsonLd("ld-faq", faqSchema);
+      setJsonLd("ld-breadcrumb", breadcrumbSchema);
+    }
   }, []);
   const location = useLocation();
   const navigate = useNavigate();
   const cleanPath = location.pathname.replace(/\/$/, "") || "/";
   const isLinksPage = cleanPath === "/links" || cleanPath === "/tashil-links";
+  const isLocaleRoute = cleanPath === "/ar" || cleanPath === "/en" || cleanPath.startsWith("/ar/") || cleanPath.startsWith("/en/");
   const isFirstRouteView = useRef(true);
   const lastTrackedPath = useRef(`${location.pathname}${location.search}`);
 
   // Per-route title + scroll to /#section after cross-page navigation
   useEffect(() => {
-    const cleanPath = location.pathname.replace(/\/$/, "");
-    if (cleanPath === "/works") {
-      document.title = "Studio Works & Services — Switch Point";
-      setMeta("description", "Switch Point studio works and services: mobile, web, backend and UI/UX capabilities, our engineering process, and client platforms: LUX-Line, Emirates Delivery Hub, UK Transport & Removals, Chapeau ERP — Flutter, Angular, React and Firebase case studies.");
-      setMeta("robots", "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1");
-      setMeta("googlebot", "index, follow");
-      setLink("canonical", `${SITE_CONFIG.url}/works`);
-    } else if (cleanPath === "/demo") {
-      document.title = "Book a Tashil Demo | Switch Point";
-      setMeta("description", "Book a demo of Tashil for field team attendance and operations: QR or branch-radius check-in, Fake GPS blocking, live supervisor tracking, offline photo reports, leave & permission requests, and payroll management.");
-      setMeta("robots", "noindex, nofollow");
-      setMeta("googlebot", "noindex, nofollow");
-      setLink("canonical", `${SITE_CONFIG.url}/demo/`);
-    } else if (cleanPath === "/privacy") {
-      const privacyTitle = "Privacy Policy: Tashil Employee — Switch Point";
-      const privacyDescription = "Official bilingual (English & Arabic) Privacy Policy for the Tashil Employee mobile app and web dashboard operated by Switch Point. Effective December 11, 2026.";
-      document.title = privacyTitle;
-      setMeta("description", privacyDescription);
-      setMeta("robots", "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1");
-      setMeta("googlebot", "index, follow");
-      setLink("canonical", `${SITE_CONFIG.url}/privacy`);
-      setMeta("og:url", `${SITE_CONFIG.url}/privacy`, true);
-      setMeta("og:title", privacyTitle, true);
-      setMeta("og:description", privacyDescription, true);
-      setMeta("twitter:url", `${SITE_CONFIG.url}/privacy`);
-      setMeta("twitter:title", privacyTitle);
-      setMeta("twitter:description", privacyDescription);
-    } else if (cleanPath === "/links" || cleanPath === "/tashil-links") {
-      const linksTitle = "روابط تسهيل للموظفين | Tashil Employee";
-      const linksDescription = "روابط تسهيل للموظفين: زيارة الموقع، تحميل التطبيق من Google Play وApp Store، قناة يوتيوب، صفحة فيسبوك، وLinkedIn. sw-point.com";
-      document.title = linksTitle;
-      setMeta("description", linksDescription);
-      setMeta("robots", "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1");
-      setMeta("googlebot", "index, follow");
-      setLink("canonical", `${SITE_CONFIG.url}/links`);
-      setMeta("og:url", `${SITE_CONFIG.url}/links`, true);
-      setMeta("og:title", linksTitle, true);
-      setMeta("og:description", linksDescription, true);
-      setMeta("og:locale", "ar_EG", true);
-      setMeta("og:image", `${SITE_CONFIG.url}/tashil-logo.png`, true);
-      setMeta("og:image:alt", "شعار تسهيل للموظفين", true);
-      setMeta("twitter:url", `${SITE_CONFIG.url}/links`);
-      setMeta("twitter:title", linksTitle);
-      setMeta("twitter:description", linksDescription);
-      setMeta("twitter:image", `${SITE_CONFIG.url}/tashil-logo.png`);
-    } else {
-      document.title = SITE_CONFIG.title;
-      setMeta("description", SITE_CONFIG.description);
-      setMeta("robots", "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1");
-      setMeta("googlebot", "index, follow");
-      setLink("canonical", `${SITE_CONFIG.url}/`);
-      setMeta("og:url", `${SITE_CONFIG.url}/`, true);
-      setMeta("og:title", SITE_CONFIG.title, true);
-      setMeta("og:description", SITE_CONFIG.description, true);
-      setMeta("twitter:url", `${SITE_CONFIG.url}/`);
-      setMeta("twitter:title", SITE_CONFIG.title);
-      setMeta("twitter:description", SITE_CONFIG.description);
-    }
+    applyPublicRouteSeo(location.pathname);
 
     // Meta Pixel + GA4 already record the first full page load from index.html.
     // Fire subsequent client-side route transitions only, after the title is set.
@@ -534,12 +485,25 @@ export default function App() {
 
   if (isLinksPage) {
     return (
-      <Suspense fallback={<div className="min-h-screen" aria-busy="true" style={{ background: "#21005D" }} />}>
-        <Routes>
-          <Route path="/links" element={<LinksPage />} />
-          <Route path="/tashil-links" element={<Navigate to="/links" replace />} />
-        </Routes>
-      </Suspense>
+      <Routes>
+        <Route path="/links" element={<LinksPage />} />
+        <Route path="/tashil-links" element={<Navigate to="/links/" replace />} />
+      </Routes>
+    );
+  }
+
+  if (isLocaleRoute) {
+    return (
+      <Routes>
+        <Route path="/en" element={<LocaleHubPage lang="en" />} />
+        <Route path="/ar" element={<LocaleHubPage lang="ar" />} />
+        <Route path="/en/tashil" element={<ProductLandingPage lang="en" slug="tashil" />} />
+        <Route path="/ar/tashil" element={<ProductLandingPage lang="ar" slug="tashil" />} />
+        <Route path="/en/tashil-gift" element={<ProductLandingPage lang="en" slug="tashil-gift" />} />
+        <Route path="/ar/tashil-gift" element={<ProductLandingPage lang="ar" slug="tashil-gift" />} />
+        <Route path="/en/tashil-data-sharing" element={<ProductLandingPage lang="en" slug="tashil-data-sharing" />} />
+        <Route path="/ar/tashil-data-sharing" element={<ProductLandingPage lang="ar" slug="tashil-data-sharing" />} />
+      </Routes>
     );
   }
 
@@ -563,9 +527,9 @@ export default function App() {
 
       <main id="main" tabIndex={-1} role="main" className="outline-none overflow-x-clip" itemScope itemType="https://schema.org/WebPage">
         <Routes>
-          <Route path="/works" element={<Suspense fallback={<div className="min-h-screen" aria-busy="true" />}><WorksPage /></Suspense>} />
-          <Route path="/demo/*" element={<Suspense fallback={<div className="min-h-screen" aria-busy="true" />}><DemoPage /></Suspense>} />
-          <Route path="/privacy/*" element={<Suspense fallback={<div className="min-h-screen" aria-busy="true" />}><PrivacyPage /></Suspense>} />
+          <Route path="/works" element={<WorksPage />} />
+          <Route path="/demo/*" element={<DemoPage />} />
+          <Route path="/privacy/*" element={<PrivacyPage />} />
           <Route
             path="*"
             element={
