@@ -28,4 +28,12 @@
     <priority>0.8</priority>
   </url>
 
+  <!-- Tashil Employee Instagram bio links -->
+  <url>
+    <loc>https://www.sw-point.com/links</loc>
+    <lastmod>2026-12-27</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+
 </urlset>
