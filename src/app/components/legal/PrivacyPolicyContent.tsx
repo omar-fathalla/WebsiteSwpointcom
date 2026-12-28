@@ -3,6 +3,7 @@ import { Link } from "react-router";
 import { ExternalLink, Printer } from "lucide-react";
 import privacyPolicyEn from "../../content/privacy-policy-en.md?raw";
 import privacyPolicyAr from "../../content/privacy-policy-ar.md?raw";
+import { LegalEntityBox } from "./LegalEntity";
 
 export type PolicyLang = "en" | "ar";
 
@@ -310,9 +311,8 @@ export function PrivacyPolicyContent({
 
             case "paragraph": {
               const isMetadataBlock = index <= 2;
-              return (
+              const paragraph = (
                 <p
-                  key={index}
                   className={
                     isMetadataBlock
                       ? "text-body-medium sm:text-body-large text-on-surface-variant"
@@ -327,6 +327,15 @@ export function PrivacyPolicyContent({
                   ))}
                 </p>
               );
+              if (index === 2) {
+                return (
+                  <Fragment key={index}>
+                    {paragraph}
+                    <LegalEntityBox lang={lang} />
+                  </Fragment>
+                );
+              }
+              return <Fragment key={index}>{paragraph}</Fragment>;
             }
 
             case "list":

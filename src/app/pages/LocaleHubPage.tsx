@@ -2,6 +2,7 @@ import { Link } from "react-router";
 import { ArrowRight } from "lucide-react";
 import { Logo } from "../md3/Logo";
 import { HUB_COPY, PRODUCT_LANDINGS } from "../content/productLandings";
+import { LocaleSiteFooter } from "../components/legal/LegalEntity";
 import type { RouteLang } from "../seo/publicRoutes";
 
 interface LocaleHubPageProps {
@@ -53,6 +54,8 @@ export function LocaleHubPage({ lang }: Readonly<LocaleHubPageProps>) {
           ))}
         </ul>
       </main>
+
+      <LocaleSiteFooter lang={lang} homeLabel={copy.home} />
     </div>
   );
 }

@@ -3,6 +3,7 @@ import { ArrowRight, Check } from "lucide-react";
 import { Logo } from "../md3/Logo";
 import { TONE } from "../components/productTone";
 import { landingBySlug, PRODUCT_LANDINGS } from "../content/productLandings";
+import { LocaleSiteFooter } from "../components/legal/LegalEntity";
 import type { RouteLang } from "../seo/publicRoutes";
 
 interface ProductLandingPageProps {
@@ -136,16 +137,7 @@ export function ProductLandingPage({ lang, slug }: Readonly<ProductLandingPagePr
         </nav>
       </main>
 
-      <footer className="border-t border-outline-variant bg-surface-container py-8">
-        <div className="md-container flex flex-wrap items-center justify-between gap-3 text-body-small text-on-surface-variant">
-          <p>© 2026 Switch Point · sw-point.com</p>
-          <div className="flex flex-wrap gap-3">
-            <Link to="/">{copy.home}</Link>
-            <Link to="/privacy/">Privacy</Link>
-            <a href="mailto:support@sw-point.com">support@sw-point.com</a>
-          </div>
-        </div>
-      </footer>
+      <LocaleSiteFooter lang={lang} homeLabel={copy.home} />
     </div>
   );
 }
