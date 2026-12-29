@@ -1,3 +1,5 @@
+import { LEGAL_BUSINESS_NAME_AR } from "../legalEntity";
+
 export const SITE_URL = "https://www.sw-point.com";
 export const OG_IMAGE = `${SITE_URL}/og-image.png`;
 
@@ -50,6 +52,7 @@ function pairAlternates(enPath: string, arPath: string): AlternateLink[] {
 const ORG_JSON_LD = {
   "@type": "Organization",
   name: "Switch Point",
+  legalName: LEGAL_BUSINESS_NAME_AR,
   url: SITE_URL,
   logo: `${SITE_URL}/logo.png`,
   email: "support@sw-point.com",
@@ -194,11 +197,7 @@ export const PUBLIC_ROUTES: readonly PublicRouteSeo[] = [
     sitemap: true,
     jsonLd: {
       "@context": "https://schema.org",
-      "@type": "Organization",
-      name: "Switch Point",
-      url: SITE_URL,
-      logo: `${SITE_URL}/logo.png`,
-      email: "support@sw-point.com",
+      ...ORG_JSON_LD,
     },
   },
   {
@@ -219,11 +218,7 @@ export const PUBLIC_ROUTES: readonly PublicRouteSeo[] = [
     sitemap: true,
     jsonLd: {
       "@context": "https://schema.org",
-      "@type": "Organization",
-      name: "Switch Point",
-      url: SITE_URL,
-      logo: `${SITE_URL}/logo.png`,
-      email: "support@sw-point.com",
+      ...ORG_JSON_LD,
     },
   },
   {

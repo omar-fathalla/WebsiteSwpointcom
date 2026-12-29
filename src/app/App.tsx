@@ -18,6 +18,7 @@ import { PrivacyPage } from "./pages/PrivacyPage";
 import { LinksPage } from "./pages/LinksPage";
 import { LocaleHubPage } from "./pages/LocaleHubPage";
 import { ProductLandingPage } from "./pages/ProductLandingPage";
+import { LEGAL_BUSINESS_NAME_AR } from "./legalEntity";
 import { useEffect, useState, useCallback, useRef, lazy, Suspense } from "react";
 
 // Legal dialog stays code-split; prerendered routes are imported eagerly so hydration matches static HTML.
@@ -107,6 +108,7 @@ const organizationSchema = {
   "@context": "https://schema.org",
   "@type": "Organization",
   name: SITE_CONFIG.name,
+  legalName: LEGAL_BUSINESS_NAME_AR,
   alternateName: "SW Point",
   url: SITE_CONFIG.url,
   logo: `${SITE_CONFIG.url}/logo.png`,

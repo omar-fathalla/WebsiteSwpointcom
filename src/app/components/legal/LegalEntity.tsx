@@ -2,6 +2,7 @@ import { Link } from "react-router";
 import {
   LEGAL_BUSINESS_NAME_AR,
   LEGAL_BUSINESS_NAME_EN,
+  LEGAL_REGISTERED_ADDRESS_AR,
 } from "../../legalEntity";
 import type { RouteLang } from "../../seo/publicRoutes";
 
@@ -100,9 +101,9 @@ export function LegalEntityBox({ lang }: Readonly<LegalEntityBoxProps>) {
         <div>
           <dt className="inline font-semibold text-on-surface">{isAr ? "العنوان: " : "Address: "}</dt>
           <dd className="inline">
-            {isAr
-              ? "السوق التجاري، سموحة، الإسكندرية، مصر"
-              : "Commercial Market, Smouha, Alexandria, Egypt"}
+            <span dir="rtl" lang="ar">
+              {LEGAL_REGISTERED_ADDRESS_AR}
+            </span>
           </dd>
         </div>
         <div>
