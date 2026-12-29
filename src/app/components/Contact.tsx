@@ -10,7 +10,7 @@ import { Logo, SectionHeader } from "../md3/Logo";
 import {
   LEGAL_BUSINESS_NAME_AR,
   LEGAL_BUSINESS_NAME_EN,
-  LEGAL_REGISTERED_ADDRESS_AR,
+  LEGAL_REGISTERED_ADDRESS_EN,
 } from "../legalEntity";
 import { EnglishLegalFooterLine } from "./legal/LegalEntity";
 
@@ -201,8 +201,8 @@ export function Contact({ onOpenLegal }: Readonly<ContactProps>) {
                       {LEGAL_BUSINESS_NAME_EN}
                     </span>
                     <span className="text-label-medium text-on-surface mt-1">Registered address</span>
-                    <span className="text-body-small text-on-surface-variant" dir="rtl" lang="ar">
-                      {LEGAL_REGISTERED_ADDRESS_AR}
+                    <span className="text-body-small text-on-surface-variant" dir="ltr" lang="en">
+                      {LEGAL_REGISTERED_ADDRESS_EN}
                     </span>
                   </div>
                 </li>
