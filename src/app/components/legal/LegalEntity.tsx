@@ -3,6 +3,7 @@ import {
   LEGAL_BUSINESS_NAME_AR,
   LEGAL_BUSINESS_NAME_EN,
   LEGAL_REGISTERED_ADDRESS_AR,
+  LEGAL_REGISTERED_ADDRESS_EN,
 } from "../../legalEntity";
 import type { RouteLang } from "../../seo/publicRoutes";
 
@@ -101,9 +102,15 @@ export function LegalEntityBox({ lang }: Readonly<LegalEntityBoxProps>) {
         <div>
           <dt className="inline font-semibold text-on-surface">{isAr ? "العنوان: " : "Address: "}</dt>
           <dd className="inline">
-            <span dir="rtl" lang="ar">
-              {LEGAL_REGISTERED_ADDRESS_AR}
-            </span>
+            {isAr ? (
+              <span dir="rtl" lang="ar">
+                {LEGAL_REGISTERED_ADDRESS_AR}
+              </span>
+            ) : (
+              <span dir="ltr" lang="en">
+                {LEGAL_REGISTERED_ADDRESS_EN}
+              </span>
+            )}
           </dd>
         </div>
         <div>
