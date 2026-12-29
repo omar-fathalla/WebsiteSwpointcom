@@ -1,7 +1,12 @@
 import { Link } from "react-router";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, ShieldCheck } from "lucide-react";
 import { Logo } from "../md3/Logo";
 import { HUB_COPY, PRODUCT_LANDINGS } from "../content/productLandings";
+import {
+  LEGAL_BUSINESS_NAME_AR,
+  LEGAL_BUSINESS_NAME_EN,
+  LEGAL_REGISTERED_ADDRESS_AR,
+} from "../legalEntity";
 import { LocaleSiteFooter } from "../components/legal/LegalEntity";
 import type { RouteLang } from "../seo/publicRoutes";
 
@@ -53,6 +58,38 @@ export function LocaleHubPage({ lang }: Readonly<LocaleHubPageProps>) {
             </li>
           ))}
         </ul>
+
+        {lang === "ar" && (
+          <section
+            aria-labelledby="ar-legal-entity-heading"
+            className="mt-12 md-card md-card-filled p-5 sm:p-6"
+            dir="rtl"
+            lang="ar"
+          >
+            <div className="flex items-start gap-4">
+              <span className="w-10 h-10 shrink-0 rounded-full grid place-items-center bg-secondary-container text-on-secondary-container [&_svg]:w-5 [&_svg]:h-5">
+                <ShieldCheck aria-hidden="true" />
+              </span>
+              <div className="flex flex-col gap-1 min-w-0 flex-1">
+                <h2 id="ar-legal-entity-heading" className="text-title-small text-on-surface">
+                  الاسم القانوني للمنشأة
+                </h2>
+                <p className="text-body-large font-medium text-on-surface" dir="rtl" lang="ar">
+                  {LEGAL_BUSINESS_NAME_AR}
+                </p>
+                <p className="text-body-medium text-on-surface-variant self-start" dir="ltr" lang="en">
+                  {LEGAL_BUSINESS_NAME_EN}
+                </p>
+                <p className="text-title-small text-on-surface mt-2">
+                  العنوان القانوني المسجّل
+                </p>
+                <p className="text-body-medium text-on-surface-variant" dir="rtl" lang="ar">
+                  {LEGAL_REGISTERED_ADDRESS_AR}
+                </p>
+              </div>
+            </div>
+          </section>
+        )}
       </main>
 
       <LocaleSiteFooter lang={lang} homeLabel={copy.home} />

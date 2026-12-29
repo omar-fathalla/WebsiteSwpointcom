@@ -7,6 +7,11 @@ import { trackLead } from "../analytics/tracking";
 import { useSnackbar } from "../md3/Snackbar";
 import { enter } from "../md3/motion";
 import { Logo, SectionHeader } from "../md3/Logo";
+import {
+  LEGAL_BUSINESS_NAME_AR,
+  LEGAL_BUSINESS_NAME_EN,
+  LEGAL_REGISTERED_ADDRESS_AR,
+} from "../legalEntity";
 import { EnglishLegalFooterLine } from "./legal/LegalEntity";
 
 
@@ -183,6 +188,24 @@ export function Contact({ onOpenLegal }: Readonly<ContactProps>) {
                     </div>
                   </li>
                 ))}
+                <li className="flex gap-4 px-4 py-3">
+                  <span className="w-10 h-10 shrink-0 rounded-full grid place-items-center bg-secondary-container text-on-secondary-container [&_svg]:w-5 [&_svg]:h-5">
+                    <ShieldCheck aria-hidden="true" />
+                  </span>
+                  <div className="flex flex-col gap-0.5 min-w-0 flex-1">
+                    <span className="text-title-small text-on-surface">Legal business name</span>
+                    <span className="text-body-medium font-medium text-on-surface self-start" dir="rtl" lang="ar">
+                      {LEGAL_BUSINESS_NAME_AR}
+                    </span>
+                    <span className="text-body-medium text-on-surface-variant">
+                      {LEGAL_BUSINESS_NAME_EN}
+                    </span>
+                    <span className="text-label-medium text-on-surface mt-1">Registered address</span>
+                    <span className="text-body-small text-on-surface-variant" dir="rtl" lang="ar">
+                      {LEGAL_REGISTERED_ADDRESS_AR}
+                    </span>
+                  </div>
+                </li>
               </ul>
               <div className="flex flex-wrap gap-2">
                 {SOCIAL.map((s) => (
